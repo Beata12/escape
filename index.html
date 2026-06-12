@@ -1,0 +1,2126 @@
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>ZAGINIONY KLUCZ DO MACIERZY — Escape Room</title>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			:root {
+				--bg: #070b14;
+				--bg2: #0d1628;
+				--cyan: #00d4ff;
+				--violet: #7b2fff;
+				--red: #ff3366;
+				--gold: #ffd166;
+				--text: #c8d8ee;
+				--text-dim: #5a7090;
+				--mono: "Share Tech Mono", monospace;
+				--sans: "Inter", sans-serif;
+			}
+
+			html {
+				scroll-behavior: smooth;
+			}
+
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--sans);
+				overflow-x: hidden;
+				min-height: 100vh;
+			}
+
+			/* ── CANVAS BACKGROUND ── */
+			#matrix-canvas {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				z-index: 0;
+				opacity: 0.18;
+				pointer-events: none;
+			}
+
+			/* ── LAYOUT ── */
+			.layer {
+				position: relative;
+				z-index: 1;
+			}
+
+			/* ── HERO ── */
+			.hero {
+				min-height: 100vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				padding: 2rem 1.5rem;
+				gap: 1.5rem;
+			}
+
+			.badge {
+				font-family: var(--mono);
+				font-size: 0.7rem;
+				letter-spacing: 0.3em;
+				color: var(--cyan);
+				border: 1px solid var(--cyan);
+				padding: 0.35em 1em;
+				border-radius: 2px;
+				text-transform: uppercase;
+				animation: pulse-border 2.5s ease-in-out infinite;
+			}
+
+			@keyframes pulse-border {
+				0%,
+				100% {
+					box-shadow: 0 0 6px var(--cyan);
+				}
+				50% {
+					box-shadow:
+						0 0 20px var(--cyan),
+						0 0 40px rgba(0, 212, 255, 0.2);
+				}
+			}
+
+			.hero-title {
+				font-family: var(--mono);
+				font-size: clamp(2rem, 7vw, 5rem);
+				line-height: 1.1;
+				letter-spacing: -0.01em;
+				color: #fff;
+			}
+
+			.hero-title .accent {
+				color: var(--cyan);
+				text-shadow: 0 0 30px var(--cyan);
+			}
+			.hero-title .accent-v {
+				color: var(--violet);
+				text-shadow: 0 0 30px var(--violet);
+			}
+
+			.hero-sub {
+				font-family: var(--mono);
+				font-size: clamp(0.75rem, 2vw, 1rem);
+				color: var(--text-dim);
+				letter-spacing: 0.15em;
+				max-width: 480px;
+			}
+
+			.hero-cta {
+				display: inline-block;
+				margin-top: 0.5rem;
+				background: linear-gradient(135deg, var(--cyan), var(--violet));
+				color: #fff;
+				font-family: var(--mono);
+				font-size: 0.9rem;
+				letter-spacing: 0.15em;
+				padding: 0.85em 2.5em;
+				border-radius: 3px;
+				text-decoration: none;
+				font-weight: 700;
+				transition:
+					transform 0.2s,
+					box-shadow 0.2s;
+				box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+			}
+
+			.hero-cta:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+			}
+
+			.scroll-indicator {
+				position: absolute;
+				bottom: 2rem;
+				left: 50%;
+				transform: translateX(-50%);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.4rem;
+				color: var(--text-dim);
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				letter-spacing: 0.2em;
+				animation: bounce 2s ease-in-out infinite;
+			}
+
+			.scroll-indicator svg {
+				opacity: 0.5;
+			}
+
+			@keyframes bounce {
+				0%,
+				100% {
+					transform: translateX(-50%) translateY(0);
+				}
+				50% {
+					transform: translateX(-50%) translateY(6px);
+				}
+			}
+
+			/* ── SECTIONS ── */
+			section {
+				padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+				max-width: 900px;
+				margin: 0 auto;
+			}
+
+			.section-label {
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				letter-spacing: 0.4em;
+				color: var(--cyan);
+				text-transform: uppercase;
+				margin-bottom: 1.2rem;
+			}
+
+			.section-title {
+				font-family: var(--mono);
+				font-size: clamp(1.4rem, 4vw, 2.2rem);
+				color: #fff;
+				margin-bottom: 1.5rem;
+				line-height: 1.2;
+			}
+
+			.section-title span {
+				color: var(--violet);
+			}
+
+			.prose {
+				font-size: clamp(0.9rem, 2vw, 1.05rem);
+				line-height: 1.8;
+				color: var(--text);
+				font-weight: 300;
+				max-width: 680px;
+			}
+
+			/* ── DIVIDER ── */
+			.divider {
+				height: 1px;
+				background: linear-gradient(
+					90deg,
+					transparent,
+					var(--cyan),
+					transparent
+				);
+				opacity: 0.25;
+				max-width: 900px;
+				margin: 0 auto;
+			}
+
+			/* ── STORY ── */
+			.story-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 1.5rem;
+				margin-top: 2.5rem;
+			}
+
+			@media (max-width: 640px) {
+				.story-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.story-card {
+				background: rgba(13, 22, 40, 0.7);
+				border: 1px solid rgba(0, 212, 255, 0.15);
+				border-radius: 6px;
+				padding: 1.5rem;
+				position: relative;
+				overflow: hidden;
+				transition: border-color 0.3s;
+			}
+
+			.story-card::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: 0;
+				width: 3px;
+				height: 100%;
+			}
+
+			.story-card.c1::before {
+				background: var(--cyan);
+			}
+			.story-card.c2::before {
+				background: var(--violet);
+			}
+			.story-card.c3::before {
+				background: var(--red);
+			}
+			.story-card.c4::before {
+				background: var(--gold);
+			}
+
+			.story-card:hover {
+				border-color: rgba(0, 212, 255, 0.4);
+			}
+
+			.card-icon {
+				font-size: 1.6rem;
+				margin-bottom: 0.75rem;
+			}
+
+			.card-title {
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				letter-spacing: 0.15em;
+				color: var(--cyan);
+				margin-bottom: 0.5rem;
+			}
+
+			.card-text {
+				font-size: 0.88rem;
+				line-height: 1.7;
+				color: var(--text-dim);
+			}
+
+			/* ── TIMELINE ── */
+			.timeline {
+				margin-top: 2.5rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0;
+			}
+
+			.tl-item {
+				display: grid;
+				grid-template-columns: 3rem 1fr;
+				gap: 1rem;
+				padding-bottom: 2rem;
+				position: relative;
+			}
+
+			.tl-item:last-child {
+				padding-bottom: 0;
+			}
+
+			.tl-dot-col {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.tl-dot {
+				width: 2.2rem;
+				height: 2.2rem;
+				border-radius: 50%;
+				background: var(--bg2);
+				border: 2px solid var(--cyan);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-family: var(--mono);
+				font-size: 0.75rem;
+				color: var(--cyan);
+				flex-shrink: 0;
+				box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+			}
+
+			.tl-line {
+				flex: 1;
+				width: 2px;
+				background: linear-gradient(
+					to bottom,
+					rgba(0, 212, 255, 0.3),
+					rgba(0, 212, 255, 0.05)
+				);
+				margin-top: 0.3rem;
+			}
+
+			.tl-item:last-child .tl-line {
+				display: none;
+			}
+
+			.tl-content {
+				padding-top: 0.35rem;
+			}
+
+			.tl-title {
+				font-family: var(--mono);
+				font-size: 0.85rem;
+				color: #fff;
+				letter-spacing: 0.1em;
+				margin-bottom: 0.35rem;
+			}
+
+			.tl-desc {
+				font-size: 0.85rem;
+				color: var(--text-dim);
+				line-height: 1.65;
+			}
+
+			/* ── PUZZLE ── */
+			.puzzle-wrapper {
+				background: rgba(10, 14, 26, 0.95);
+				border: 1px solid rgba(123, 47, 255, 0.4);
+				border-radius: 8px;
+				padding: clamp(1.5rem, 4vw, 2.5rem);
+				margin-top: 2rem;
+				box-shadow:
+					0 0 60px rgba(123, 47, 255, 0.1),
+					inset 0 0 40px rgba(0, 0, 0, 0.4);
+				position: relative;
+				overflow: hidden;
+			}
+
+			.puzzle-wrapper::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: 0;
+				right: 0;
+				height: 3px;
+				background: linear-gradient(
+					90deg,
+					var(--violet),
+					var(--cyan),
+					var(--violet)
+				);
+				animation: scan 3s linear infinite;
+			}
+
+			@keyframes scan {
+				0% {
+					background-position: -200% center;
+				}
+				100% {
+					background-position: 200% center;
+				}
+			}
+
+			.terminal-header {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				margin-bottom: 1.5rem;
+				padding-bottom: 1rem;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+			}
+
+			.t-dot {
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+			}
+			.t-dot.r {
+				background: var(--red);
+			}
+			.t-dot.y {
+				background: var(--gold);
+			}
+			.t-dot.g {
+				background: #4ade80;
+			}
+
+			.terminal-title {
+				font-family: var(--mono);
+				font-size: 0.7rem;
+				color: var(--text-dim);
+				margin-left: 0.5rem;
+				letter-spacing: 0.1em;
+			}
+
+			.puzzle-intro {
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				color: #4ade80;
+				margin-bottom: 1.2rem;
+				line-height: 1.6;
+			}
+
+			.puzzle-intro .prompt::before {
+				content: "> ";
+				color: var(--cyan);
+			}
+
+			.math-block {
+				background: rgba(0, 0, 0, 0.4);
+				border-left: 3px solid var(--cyan);
+				padding: 1.2rem 1.5rem;
+				border-radius: 0 4px 4px 0;
+				margin: 1.2rem 0;
+				font-family: var(--mono);
+				color: #fff;
+				line-height: 2;
+				font-size: clamp(0.85rem, 2.5vw, 1rem);
+			}
+
+			.math-block .eq {
+				color: var(--gold);
+			}
+			.math-block .coef {
+				color: var(--cyan);
+			}
+
+			.hint-toggle {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				background: none;
+				border: 1px solid rgba(0, 212, 255, 0.3);
+				color: var(--text-dim);
+				font-family: var(--mono);
+				font-size: 0.75rem;
+				letter-spacing: 0.1em;
+				padding: 0.5em 1.2em;
+				border-radius: 3px;
+				cursor: pointer;
+				transition: all 0.2s;
+				margin-bottom: 1.2rem;
+			}
+
+			.hint-toggle:hover {
+				border-color: var(--cyan);
+				color: var(--cyan);
+			}
+
+			.hint-box {
+				background: rgba(0, 212, 255, 0.05);
+				border: 1px solid rgba(0, 212, 255, 0.2);
+				border-radius: 4px;
+				padding: 1rem 1.2rem;
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				color: var(--text-dim);
+				line-height: 1.8;
+				margin-bottom: 1.2rem;
+				display: none;
+			}
+
+			.hint-box.visible {
+				display: block;
+			}
+			.hint-box .hl {
+				color: var(--cyan);
+			}
+
+			.answer-row {
+				display: flex;
+				gap: 0.8rem;
+				align-items: stretch;
+				flex-wrap: wrap;
+			}
+
+			.answer-label {
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				color: var(--text-dim);
+				display: flex;
+				align-items: center;
+				white-space: nowrap;
+			}
+
+			.answer-input {
+				flex: 1;
+				min-width: 120px;
+				background: rgba(0, 0, 0, 0.5);
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				border-radius: 4px;
+				padding: 0.65em 1em;
+				font-family: var(--mono);
+				font-size: 0.95rem;
+				color: #fff;
+				outline: none;
+				transition: border-color 0.2s;
+				text-align: center;
+				letter-spacing: 0.1em;
+			}
+
+			.answer-input:focus {
+				border-color: var(--cyan);
+				box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.15);
+			}
+
+			.answer-btn {
+				background: linear-gradient(135deg, var(--violet), #5b1fbf);
+				border: none;
+				border-radius: 4px;
+				padding: 0.65em 1.8em;
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				letter-spacing: 0.12em;
+				color: #fff;
+				cursor: pointer;
+				transition:
+					transform 0.15s,
+					box-shadow 0.2s;
+				white-space: nowrap;
+			}
+
+			.answer-btn:hover {
+				transform: translateY(-1px);
+				box-shadow: 0 4px 20px rgba(123, 47, 255, 0.4);
+			}
+
+			.feedback {
+				margin-top: 1rem;
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				padding: 0.75em 1.1em;
+				border-radius: 4px;
+				display: none;
+				animation: fade-in 0.3s ease;
+			}
+
+			@keyframes fade-in {
+				from {
+					opacity: 0;
+					transform: translateY(4px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			.feedback.ok {
+				display: block;
+				background: rgba(74, 222, 128, 0.1);
+				border: 1px solid rgba(74, 222, 128, 0.35);
+				color: #4ade80;
+			}
+
+			.feedback.err {
+				display: block;
+				background: rgba(255, 51, 102, 0.1);
+				border: 1px solid rgba(255, 51, 102, 0.35);
+				color: var(--red);
+			}
+
+			.password-reveal {
+				margin-top: 1.5rem;
+				padding: 1.5rem;
+				background: rgba(0, 212, 255, 0.06);
+				border: 1px solid rgba(0, 212, 255, 0.3);
+				border-radius: 6px;
+				text-align: center;
+				display: none;
+				animation: fade-in 0.5s ease;
+			}
+
+			.password-reveal.show {
+				display: block;
+			}
+
+			.pw-label {
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				letter-spacing: 0.4em;
+				color: var(--text-dim);
+				text-transform: uppercase;
+				margin-bottom: 0.75rem;
+			}
+
+			.pw-code {
+				font-family: var(--mono);
+				font-size: clamp(1.5rem, 5vw, 2.5rem);
+				color: var(--cyan);
+				letter-spacing: 0.3em;
+				text-shadow: 0 0 30px var(--cyan);
+				font-weight: 700;
+			}
+
+			.pw-next {
+				margin-top: 1rem;
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				color: var(--text-dim);
+				line-height: 1.7;
+			}
+
+			.pw-next .arrow {
+				color: var(--gold);
+			}
+
+			/* ── QR SECTION ── */
+			.qr-section {
+				text-align: center;
+			}
+
+			.qr-grid {
+				display: flex;
+				justify-content: center;
+				gap: 2rem;
+				flex-wrap: wrap;
+				margin-top: 2rem;
+			}
+
+			.qr-item {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.75rem;
+				opacity: 0.5;
+				filter: grayscale(1);
+				position: relative;
+			}
+
+			.qr-item.active {
+				opacity: 1;
+				filter: none;
+			}
+
+			.qr-item.locked::after {
+				content: "🔒";
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				font-size: 1.8rem;
+			}
+
+			.qr-box {
+				width: 80px;
+				height: 80px;
+				border: 2px solid rgba(0, 212, 255, 0.3);
+				border-radius: 6px;
+				background: var(--bg2);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 2rem;
+			}
+
+			.qr-item.active .qr-box {
+				border-color: var(--cyan);
+				box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
+				animation: pulse-border 2.5s infinite;
+			}
+
+			.qr-label {
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				letter-spacing: 0.15em;
+				color: var(--text-dim);
+				text-transform: uppercase;
+			}
+
+			/* ── FOOTER ── */
+			footer {
+				text-align: center;
+				padding: 2.5rem 1.5rem;
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				color: var(--text-dim);
+				letter-spacing: 0.15em;
+				border-top: 1px solid rgba(255, 255, 255, 0.04);
+			}
+
+			footer span {
+				color: var(--cyan);
+			}
+
+			/* ── GLITCH TITLE ANIM ── */
+			.glitch {
+				position: relative;
+				display: inline-block;
+			}
+
+			.glitch::before,
+			.glitch::after {
+				content: attr(data-text);
+				position: absolute;
+				top: 0;
+				left: 0;
+				width: 100%;
+				overflow: hidden;
+			}
+
+			.glitch::before {
+				color: var(--cyan);
+				animation: glitch1 4s infinite;
+				clip-path: polygon(0 20%, 100% 20%, 100% 35%, 0 35%);
+				transform: translateX(-2px);
+			}
+
+			.glitch::after {
+				color: var(--violet);
+				animation: glitch2 4s infinite;
+				clip-path: polygon(0 65%, 100% 65%, 100% 80%, 0 80%);
+				transform: translateX(2px);
+			}
+
+			@keyframes glitch1 {
+				0%,
+				90%,
+				100% {
+					transform: translateX(-2px);
+					opacity: 0;
+				}
+				92%,
+				96% {
+					transform: translateX(-4px);
+					opacity: 0.8;
+				}
+				94% {
+					transform: translateX(2px);
+					opacity: 0.6;
+				}
+			}
+
+			@keyframes glitch2 {
+				0%,
+				93%,
+				100% {
+					transform: translateX(2px);
+					opacity: 0;
+				}
+				95%,
+				99% {
+					transform: translateX(4px);
+					opacity: 0.7;
+				}
+				97% {
+					transform: translateX(-2px);
+					opacity: 0.5;
+				}
+			}
+
+			/* ── RESPONSIVE ── */
+			@media (max-width: 480px) {
+				.answer-row {
+					flex-direction: column;
+				}
+				.answer-input {
+					min-width: unset;
+				}
+				.answer-btn {
+					width: 100%;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Animated background canvas -->
+		<canvas id="matrix-canvas"></canvas>
+
+		<!-- ════════════════════════════════
+     HERO
+════════════════════════════════ -->
+		<div class="layer">
+			<section class="hero">
+				<div class="badge">Escape Room — Wydział Matematyki</div>
+
+				<h1 class="hero-title">
+					<span class="glitch" data-text="ZAGINIONY">ZAGINIONY</span
+					><br />
+					<span class="accent">KLUCZ</span>
+					<span style="color: #fff"> DO </span>
+					<span class="accent-v">MACIERZY</span>
+				</h1>
+
+				<p class="hero-sub">
+					ALERT SYSTEMU :: BAZA DANYCH UCZELNI :: NARUSZENIE
+					BEZPIECZE&#323;STWA
+				</p>
+
+				<a href="#fabula" class="hero-cta"
+					>URUCHOM PROTOK&Oacute;&#321; ODZYSKIWANIA</a
+				>
+
+				<div class="scroll-indicator">
+					<span>PRZEWI&#323;</span>
+					<svg width="14" height="20" viewBox="0 0 14 20" fill="none">
+						<path
+							d="M7 0v16M1 10l6 8 6-8"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+						/>
+					</svg>
+				</div>
+			</section>
+
+			<!-- ════════════════════════════════
+     FABUŁA
+════════════════════════════════ -->
+			<section id="fabula">
+				<div class="section-label">
+					// log.incident &mdash; 03:47:22
+				</div>
+				<h2 class="section-title">
+					System <span>MATRIX-7</span><br />przesta&#322;
+					odpowiada&#263;
+				</h2>
+				<p class="prose">
+					O &#347;wicie sztuczna inteligencja zarz&#261;dzaj&#261;ca
+					baz&#261; danych uczelni uleg&#322;a krytycznej awarii.
+					Wszystkie rekordy &mdash; oceny, plany zaj&#281;&#263;,
+					dost&#281;py do system&oacute;w &mdash; zosta&#322;y
+					zaszyfrowane algorytmem opartym na macierzach odwrotnych.<br /><br />
+					Administrator pozostawi&#322; awaryjny protok&oacute;&#322;
+					odzyskiwania. Sk&#322;ada si&#281; z serii matematycznych
+					zagadek rozrzuconych po budynku. Tylko ten, kto
+					rozwi&#261;&#380;e je wszystkie, zrekonstruuje klucz
+					g&#322;&oacute;wny i przywr&oacute;ci dost&#281;p do
+					systemu.
+				</p>
+
+				<div class="story-grid">
+					<div class="story-card c1">
+						<div class="card-icon">&#128272;</div>
+						<div class="card-title">SYTUACJA</div>
+						<div class="card-text">
+							Baza uczelni zaszyfrowana. Czas na
+							przywr&oacute;cenie dost&#281;pu: ograniczony.
+							Ka&#380;da minuta zwi&#281;ksza straty.
+						</div>
+					</div>
+					<div class="story-card c2">
+						<div class="card-icon">&#129518;</div>
+						<div class="card-title">NARZ&#280;DZIA</div>
+						<div class="card-text">
+							Macierze odwrotne i twierdzenie Cramera to jedyne
+							narz&#281;dzia zdolne rozszyfrowa&#263; klucz
+							g&#322;&oacute;wny.
+						</div>
+					</div>
+					<div class="story-card c3">
+						<div class="card-icon">&#128205;</div>
+						<div class="card-title">FRAGMENTY</div>
+						<div class="card-text">
+							Klucz jest podzielony na fragmenty ukryte w
+							r&oacute;&#380;nych lokalizacjach. Ka&#380;dy QR kod
+							to kolejna wskaz&oacute;wka.
+						</div>
+					</div>
+					<div class="story-card c4">
+						<div class="card-icon">&#9889;</div>
+						<div class="card-title">STAWKA</div>
+						<div class="card-text">
+							Bez klucza &mdash; &#380;adnych egzamin&oacute;w,
+							&#380;adnych zalicze&#324;.
+							Przysz&#322;o&#347;&#263; wydzia&#322;u spoczywa w
+							waszych r&#281;kach.
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="divider"></div>
+
+			<!-- ════════════════════════════════
+     JAK TO DZIAŁA
+════════════════════════════════ -->
+			<section>
+				<div class="section-label">
+					protok&oacute;&#322;.odzyskiwania &mdash; sekwencja
+				</div>
+				<h2 class="section-title">Co was <span>czeka</span></h2>
+
+				<div class="timeline">
+					<div class="tl-item">
+						<div class="tl-dot-col">
+							<div class="tl-dot">01</div>
+							<div class="tl-line"></div>
+						</div>
+						<div class="tl-content">
+							<div class="tl-title">SKANUJ KOD QR</div>
+							<div class="tl-desc">
+								Ka&#380;da lokalizacja zawiera ukryty kod QR.
+								Zeskanuj go, by uzyska&#263; dost&#281;p do
+								zagadki matematycznej na tej stronie.
+							</div>
+						</div>
+					</div>
+					<div class="tl-item">
+						<div class="tl-dot-col">
+							<div class="tl-dot">02</div>
+							<div class="tl-line"></div>
+						</div>
+						<div class="tl-content">
+							<div class="tl-title">
+								ROZWI&#260;&#379; UK&#321;AD
+							</div>
+							<div class="tl-desc">
+								Ka&#380;de zadanie dotyczy macierzy odwrotnej
+								lub twierdzenia Cramera. Poprawne
+								rozwi&#261;zanie ods&#322;ania fragment
+								has&#322;a.
+							</div>
+						</div>
+					</div>
+					<div class="tl-item">
+						<div class="tl-dot-col">
+							<div class="tl-dot">03</div>
+							<div class="tl-line"></div>
+						</div>
+						<div class="tl-content">
+							<div class="tl-title">
+								ODCZYTAJ WSKAZ&Oacute;WK&#280;
+							</div>
+							<div class="tl-desc">
+								Fragment has&#322;a wskazuje nast&#281;pn&#261;
+								lokalizacj&#281;. Z&#322;&oacute;&#380;
+								wszystkie fragmenty, by zrekonstruowa&#263;
+								klucz g&#322;&oacute;wny.
+							</div>
+						</div>
+					</div>
+					<div class="tl-item">
+						<div class="tl-dot-col">
+							<div class="tl-dot">04</div>
+							<div class="tl-line"></div>
+						</div>
+						<div class="tl-content">
+							<div class="tl-title">ODBLOKUJ SYSTEM</div>
+							<div class="tl-desc">
+								Gdy wszystkie fragmenty s&#261; zebrane &mdash;
+								wprowad&#378; pe&#322;ny klucz i
+								przywr&oacute;&#263; dost&#281;p do bazy danych
+								uczelni.
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="divider"></div>
+
+			<!-- ════════════════════════════════
+     ZAGADKA — POZIOM 0
+════════════════════════════════ -->
+			<section id="zagadka">
+				<div class="section-label">
+					// terminal.zagadka &mdash; poziom 0 / wprowadzenie
+				</div>
+				<h2 class="section-title">
+					Zagadka <span>inicjalizacyjna</span>
+				</h2>
+				<p class="prose" style="margin-bottom: 0.5rem">
+					Zanim ruszysz w teren &mdash; administrator pozostawi&#322;
+					zagadk&#281; weryfikacyjn&#261;. Rozwi&#261;&#380; j&#261;
+					metod&#261; Cramera, by pozna&#263; has&#322;o startowe i
+					potwierdzi&#263; gotowo&#347;&#263;.
+				</p>
+
+				<div class="puzzle-wrapper">
+					<div class="terminal-header">
+						<div class="t-dot r"></div>
+						<div class="t-dot y"></div>
+						<div class="t-dot g"></div>
+						<span class="terminal-title"
+							>MATRIX-7 :: modu&#322; odzyskiwania ::
+							zagadka_0.exe :: uk&#322;ad 3&times;3</span
+						>
+					</div>
+
+					<div class="puzzle-intro">
+						<p class="prompt">
+							Wykryto szyfrowanie metod&#261; Cramera &mdash;
+							uk&#322;ad 3 r&oacute;wna&#324;.
+						</p>
+						<p class="prompt">
+							Wyznacz <strong>y</strong> z poni&#380;szego
+							uk&#322;adu r&oacute;wna&#324;.
+						</p>
+						<p class="prompt">
+							Warto&#347;&#263; y to klucz do pierwszego
+							fragmentu.
+						</p>
+					</div>
+
+					<!-- Układ równań -->
+					<div class="math-block">
+						<div
+							style="
+								margin-bottom: 1rem;
+								font-size: 0.7em;
+								color: var(--text-dim);
+							"
+						>
+							// uk&#322;ad (*) &mdash; trzy r&oacute;wnania, trzy
+							niewidome: x, y, z
+						</div>
+
+						<div
+							style="
+								display: flex;
+								align-items: center;
+								gap: 0;
+								width: fit-content;
+								margin: 0 auto 1rem;
+							"
+						>
+							<!-- Klamra lewa SVG -->
+							<svg
+								width="18"
+								height="100"
+								viewBox="0 0 18 100"
+								fill="none"
+								xmlns="http://www.w3.org/2000/svg"
+								style="flex-shrink: 0; margin-right: 4px"
+							>
+								<path
+									d="M16 2 C8 2 6 8 6 18 L6 42 C6 48 2 50 2 50 C2 50 6 52 6 58 L6 82 C6 92 8 98 16 98"
+									stroke="#00D4FF"
+									stroke-width="2.5"
+									stroke-linecap="round"
+									fill="none"
+								/>
+							</svg>
+
+							<table
+								style="
+									border-collapse: collapse;
+									font-family: var(--mono);
+									font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+									line-height: 1;
+								"
+							>
+								<!-- x + 2y + z = 2 -->
+								<tr style="height: 2.4em">
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+											min-width: 1.4em;
+										"
+									>
+										&nbsp;
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										x
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 8px;
+											color: var(--gold);
+										"
+									>
+										+
+									</td>
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+											min-width: 1.4em;
+										"
+									>
+										2
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										y
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 8px;
+											color: var(--gold);
+										"
+									>
+										+
+									</td>
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+											min-width: 1.4em;
+										"
+									>
+										&nbsp;
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										z
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 12px;
+											color: var(--gold);
+										"
+									>
+										=
+									</td>
+									<td
+										style="
+											text-align: right;
+											color: #fff;
+											min-width: 2.2em;
+										"
+									>
+										2
+									</td>
+								</tr>
+								<!-- 2x + y + 3z = 0 -->
+								<tr style="height: 2.4em">
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+										"
+									>
+										2
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										x
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 8px;
+											color: var(--gold);
+										"
+									>
+										+
+									</td>
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+										"
+									>
+										&nbsp;
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										y
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 8px;
+											color: var(--gold);
+										"
+									>
+										+
+									</td>
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+										"
+									>
+										3
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										z
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 12px;
+											color: var(--gold);
+										"
+									>
+										=
+									</td>
+									<td style="text-align: right; color: #fff">
+										0
+									</td>
+								</tr>
+								<!-- 3x − y + 5z = −3 -->
+								<tr style="height: 2.4em">
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+										"
+									>
+										3
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										x
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 8px;
+											color: var(--gold);
+										"
+									>
+										&minus;
+									</td>
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+										"
+									>
+										&nbsp;
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										y
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 8px;
+											color: var(--gold);
+										"
+									>
+										+
+									</td>
+									<td
+										style="
+											text-align: right;
+											padding-right: 2px;
+											color: var(--cyan);
+										"
+									>
+										5
+									</td>
+									<td
+										style="
+											text-align: left;
+											padding-right: 8px;
+											color: #fff;
+										"
+									>
+										z
+									</td>
+									<td
+										style="
+											text-align: center;
+											padding: 0 12px;
+											color: var(--gold);
+										"
+									>
+										=
+									</td>
+									<td style="text-align: right; color: #fff">
+										&minus;3
+									</td>
+								</tr>
+							</table>
+						</div>
+
+						<div
+							style="
+								margin-top: 0.4rem;
+								font-size: 0.72em;
+								color: var(--text-dim);
+							"
+						>
+							// Wz&oacute;r Cramera: y = det(D<sub>y</sub>) /
+							det(D) &nbsp;|&nbsp; D<sub>y</sub> &mdash;
+							zast&#261;p 2. kolumn&#281; wyrazami wolnymi
+						</div>
+					</div>
+
+					<!-- Wskazówka -->
+					<button class="hint-toggle" onclick="toggleHint()">
+						<span id="hint-arrow">&#9654;</span> POKA&#379;
+						WSKAZ&Oacute;WK&#280; KROK PO KROKU
+					</button>
+
+					<div class="hint-box" id="hint-box">
+						<div style="color: var(--cyan); margin-bottom: 0.6em">
+							// KROK 1 &mdash; Wyznacznik g&#322;&oacute;wny
+							det(D):
+						</div>
+						<div
+							style="color: var(--text-dim); margin-bottom: 0.3em"
+						>
+							Macierz wsp&oacute;&#322;czynnik&oacute;w
+							uk&#322;adu:
+						</div>
+						<div
+							style="
+								font-family: var(--mono);
+								color: #fff;
+								background: rgba(0, 0, 0, 0.3);
+								padding: 0.6rem 0.9rem;
+								border-radius: 4px;
+								line-height: 1.9;
+								margin-bottom: 0.5em;
+							"
+						>
+							| &nbsp;1 &nbsp;&nbsp;2 &nbsp;&nbsp;1 |<br />
+							| &nbsp;2 &nbsp;&nbsp;1 &nbsp;&nbsp;3 |<br />
+							| &nbsp;3 &nbsp;&minus;1 &nbsp;&nbsp;5 |
+						</div>
+						<div style="color: var(--text-dim)">
+							det(D) = 1&middot;(1&middot;5 &minus;
+							3&middot;(&minus;1)) &minus; 2&middot;(2&middot;5
+							&minus; 3&middot;3) + 1&middot;(2&middot;(&minus;1)
+							&minus; 1&middot;3)
+						</div>
+						<div style="color: var(--gold); margin-bottom: 0.8em">
+							= 1&middot;8 &minus; 2&middot;1 +
+							1&middot;(&minus;5) = 8 &minus; 2 &minus; 5 =
+							<span style="color: var(--cyan)">1</span>
+						</div>
+
+						<div style="color: var(--cyan); margin-bottom: 0.5em">
+							// KROK 2 &mdash; Macierz D<sub>y</sub> (zast&#281;p
+							kolumn&#281; 2 wyrazami wolnymi [2, 0, &minus;3]):
+						</div>
+						<div
+							style="
+								font-family: var(--mono);
+								color: #fff;
+								background: rgba(0, 0, 0, 0.3);
+								padding: 0.6rem 0.9rem;
+								border-radius: 4px;
+								line-height: 1.9;
+								margin-bottom: 0.5em;
+							"
+						>
+							| &nbsp;1 &nbsp;&nbsp;2 &nbsp;&nbsp;1 |<br />
+							| &nbsp;2 &nbsp;&nbsp;0 &nbsp;&nbsp;3 |<br />
+							| &nbsp;3 &nbsp;&minus;3 &nbsp;&nbsp;5 |
+						</div>
+						<div style="color: var(--text-dim)">
+							det(D<sub>y</sub>) = 1&middot;(0&middot;5 &minus;
+							3&middot;(&minus;3)) &minus; 2&middot;(2&middot;5
+							&minus; 3&middot;3) + 1&middot;(2&middot;(&minus;3)
+							&minus; 0&middot;3)
+						</div>
+						<div style="color: var(--gold); margin-bottom: 0.8em">
+							= 1&middot;9 &minus; 2&middot;1 +
+							1&middot;(&minus;6) = 9 &minus; 2 &minus; 6 =
+							<span style="color: var(--cyan)">1</span>
+						</div>
+
+						<div style="color: var(--cyan); margin-bottom: 0.4em">
+							// KROK 3 &mdash; Wynik:
+						</div>
+						<div style="color: var(--text-dim)">
+							y = det(D<sub>y</sub>) / det(D) = 1 / 1 =
+							<span style="color: var(--gold); font-size: 1.1em"
+								>?</span
+							>
+						</div>
+					</div>
+
+					<!-- Odpowiedź -->
+					<div class="answer-row">
+						<span class="answer-label">y =</span>
+						<input
+							class="answer-input"
+							id="answer"
+							type="number"
+							placeholder="___"
+							autocomplete="off"
+							onkeydown="
+								if (event.key === 'Enter') checkAnswer();
+							"
+						/>
+						<button class="answer-btn" onclick="checkAnswer()">
+							WERYFIKUJ &rarr;
+						</button>
+					</div>
+
+					<div class="feedback" id="feedback"></div>
+
+					<!-- Hasło -->
+					<div class="password-reveal" id="pw-reveal">
+						<div class="pw-label">
+							// fragment klucza :: poziom 0 ::
+						</div>
+						<div class="pw-code">DELTA&ndash;2</div>
+						<div class="pw-next">
+							<span class="arrow">&#9654;</span> Zapami&#281;taj
+							ten fragment.<br />
+							<span class="arrow">&#9654;</span> Znajd&#378;
+							pierwszy kod QR ukryty w budynku.<br />
+							<span class="arrow">&#9654;</span> Zeskanuj go, by
+							przej&#347;&#263; do zagadki z macierz&#261;
+							odwrotn&#261;.
+						</div>
+					</div>
+				</div>
+
+				<!-- ── WYJAŚNIENIE — pojawia się po rozwiązaniu ── -->
+				<div
+					id="cramer-explainer"
+					style="
+						display: none;
+						margin-top: 2.5rem;
+						animation: fade-in 0.6s ease;
+					"
+				>
+					<div class="section-label" style="margin-top: 0">
+						// baza.wiedzy &mdash; odblokowano po rozwi&#261;zaniu
+					</div>
+					<h3
+						style="
+							font-family: var(--mono);
+							font-size: clamp(1.1rem, 3vw, 1.6rem);
+							color: #fff;
+							margin-bottom: 1.2rem;
+							line-height: 1.3;
+						"
+					>
+						Czym jest
+						<span style="color: var(--violet)"
+							>uk&#322;ad Cramera</span
+						><br />i jak go rozwi&#261;za&#263;?
+					</h3>
+
+					<!-- Definicja -->
+					<div
+						style="
+							background: rgba(13, 22, 40, 0.8);
+							border: 1px solid rgba(0, 212, 255, 0.15);
+							border-left: 3px solid var(--cyan);
+							border-radius: 0 6px 6px 0;
+							padding: 1.3rem 1.5rem;
+							margin-bottom: 1.2rem;
+						"
+					>
+						<div
+							style="
+								font-family: var(--mono);
+								font-size: 0.62rem;
+								letter-spacing: 0.25em;
+								color: var(--cyan);
+								margin-bottom: 0.6rem;
+							"
+						>
+							// DEFINICJA
+						</div>
+						<p
+							style="
+								font-size: 0.9rem;
+								line-height: 1.8;
+								color: var(--text);
+							"
+						>
+							Uk&#322;ad
+							<strong style="color: #fff"
+								>A &middot; X = B</strong
+							>
+							nazywamy
+							<strong style="color: var(--cyan)"
+								>uk&#322;adem Cramera</strong
+							>, je&#347;li macierz g&#322;&oacute;wna
+							<strong style="color: #fff">A</strong> jest
+							macierz&#261; kwadratow&#261;
+							<strong style="color: var(--gold)"
+								>niesoboliw&#261;</strong
+							>
+							&mdash; tzn. jej wyznacznik det(A) &ne; 0. Taki
+							uk&#322;ad ma
+							<strong style="color: #4ade80"
+								>dok&#322;adnie jedno rozwi&#261;zanie</strong
+							>, wyznaczane wzorami Cramera.
+						</p>
+					</div>
+
+					<!-- Twierdzenie -->
+					<div
+						style="
+							background: rgba(123, 47, 255, 0.07);
+							border: 1px solid rgba(123, 47, 255, 0.25);
+							border-left: 3px solid var(--violet);
+							border-radius: 0 6px 6px 0;
+							padding: 1.3rem 1.5rem;
+							margin-bottom: 1.2rem;
+						"
+					>
+						<div
+							style="
+								font-family: var(--mono);
+								font-size: 0.62rem;
+								letter-spacing: 0.25em;
+								color: var(--violet);
+								margin-bottom: 0.6rem;
+							"
+						>
+							// TWIERDZENIE CRAMERA
+						</div>
+						<p
+							style="
+								font-size: 0.88rem;
+								line-height: 1.8;
+								color: var(--text);
+								margin-bottom: 0.9rem;
+							"
+						>
+							Rozwi&#261;zanie uk&#322;adu n r&oacute;wna&#324; z
+							n niewiadomymi dane jest wzorami:
+						</p>
+						<div
+							style="
+								font-family: var(--mono);
+								font-size: clamp(0.85rem, 2vw, 1rem);
+								color: #fff;
+								background: rgba(0, 0, 0, 0.35);
+								padding: 1rem 1.2rem;
+								border-radius: 4px;
+								line-height: 2.4;
+								letter-spacing: 0.04em;
+							"
+						>
+							x<sub>1</sub> =
+							<span style="color: var(--gold)"
+								>det(A<sub>1</sub>)</span
+							>
+							/
+							<span style="color: var(--cyan)">det(A)</span>
+							&nbsp;&nbsp;&nbsp; x<sub>2</sub> =
+							<span style="color: var(--gold)"
+								>det(A<sub>2</sub>)</span
+							>
+							/
+							<span style="color: var(--cyan)">det(A)</span>
+							&nbsp;&nbsp;&nbsp; &hellip; &nbsp;&nbsp;&nbsp; x<sub
+								>n</sub
+							>
+							=
+							<span style="color: var(--gold)"
+								>det(A<sub>n</sub>)</span
+							>
+							/ <span style="color: var(--cyan)">det(A)</span>
+						</div>
+						<p
+							style="
+								font-size: 0.83rem;
+								line-height: 1.75;
+								color: var(--text-dim);
+								margin-top: 0.8rem;
+							"
+						>
+							gdzie macierz
+							<span style="color: var(--gold)"
+								>A<sub>i</sub></span
+							>
+							powstaje z macierzy A przez zast&#261;pienie
+							<strong style="color: #fff">i-tej kolumny</strong>
+							kolumn&#261; wyraz&oacute;w wolnych B =
+							[b<sub>1</sub>, b<sub>2</sub>, &hellip;,
+							b<sub>n</sub>].
+						</p>
+					</div>
+
+					<!-- Kroki algorytmu -->
+					<div
+						style="
+							font-family: var(--mono);
+							font-size: 0.62rem;
+							letter-spacing: 0.25em;
+							color: var(--gold);
+							margin-bottom: 0.9rem;
+							text-transform: uppercase;
+						"
+					>
+						// Algorytm &mdash; krok po kroku
+					</div>
+					<div
+						style="
+							display: grid;
+							grid-template-columns: repeat(
+								auto-fit,
+								minmax(200px, 1fr)
+							);
+							gap: 1rem;
+							margin-bottom: 1.5rem;
+						"
+					>
+						<div
+							style="
+								background: rgba(13, 22, 40, 0.7);
+								border: 1px solid rgba(255, 255, 255, 0.07);
+								border-radius: 6px;
+								padding: 1.1rem;
+							"
+						>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.6rem;
+									color: var(--text-dim);
+									margin-bottom: 0.4rem;
+								"
+							>
+								KROK 01
+							</div>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.8rem;
+									color: var(--cyan);
+									margin-bottom: 0.4rem;
+								"
+							>
+								Zapisz macierz A
+							</div>
+							<div
+								style="
+									font-size: 0.82rem;
+									color: var(--text-dim);
+									line-height: 1.65;
+								"
+							>
+								Wypisz macierz wsp&oacute;&#322;czynnik&oacute;w
+								uk&#322;adu &mdash; bez wyraz&oacute;w wolnych.
+							</div>
+						</div>
+
+						<div
+							style="
+								background: rgba(13, 22, 40, 0.7);
+								border: 1px solid rgba(255, 255, 255, 0.07);
+								border-radius: 6px;
+								padding: 1.1rem;
+							"
+						>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.6rem;
+									color: var(--text-dim);
+									margin-bottom: 0.4rem;
+								"
+							>
+								KROK 02
+							</div>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.8rem;
+									color: var(--cyan);
+									margin-bottom: 0.4rem;
+								"
+							>
+								Oblicz det(A)
+							</div>
+							<div
+								style="
+									font-size: 0.82rem;
+									color: var(--text-dim);
+									line-height: 1.65;
+								"
+							>
+								Je&#347;li det(A) = 0 &mdash; uk&#322;ad nie
+								jest Cramera. Je&#347;li det(A) &ne; 0 &mdash;
+								kontynuuj.
+							</div>
+						</div>
+
+						<div
+							style="
+								background: rgba(13, 22, 40, 0.7);
+								border: 1px solid rgba(255, 255, 255, 0.07);
+								border-radius: 6px;
+								padding: 1.1rem;
+							"
+						>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.6rem;
+									color: var(--text-dim);
+									margin-bottom: 0.4rem;
+								"
+							>
+								KROK 03
+							</div>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.8rem;
+									color: var(--cyan);
+									margin-bottom: 0.4rem;
+								"
+							>
+								Zbuduj macierze A<sub>i</sub>
+							</div>
+							<div
+								style="
+									font-size: 0.82rem;
+									color: var(--text-dim);
+									line-height: 1.65;
+								"
+							>
+								Dla ka&#380;dej niewiadomej zast&#261;p
+								i-t&#261; kolumn&#281; macierzy A kolumn&#261;
+								wyraz&oacute;w wolnych.
+							</div>
+						</div>
+
+						<div
+							style="
+								background: rgba(13, 22, 40, 0.7);
+								border: 1px solid rgba(255, 255, 255, 0.07);
+								border-radius: 6px;
+								padding: 1.1rem;
+							"
+						>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.6rem;
+									color: var(--text-dim);
+									margin-bottom: 0.4rem;
+								"
+							>
+								KROK 04
+							</div>
+							<div
+								style="
+									font-family: var(--mono);
+									font-size: 0.8rem;
+									color: var(--cyan);
+									margin-bottom: 0.4rem;
+								"
+							>
+								Oblicz wyniki
+							</div>
+							<div
+								style="
+									font-size: 0.82rem;
+									color: var(--text-dim);
+									line-height: 1.65;
+								"
+							>
+								x<sub>i</sub> = det(A<sub>i</sub>) / det(A).
+								Powt&oacute;rz dla ka&#380;dej niewiadomej.
+							</div>
+						</div>
+					</div>
+
+					<!-- Przykład z zadania -->
+					<div
+						style="
+							background: rgba(74, 222, 128, 0.04);
+							border: 1px solid rgba(74, 222, 128, 0.2);
+							border-radius: 6px;
+							padding: 1.4rem 1.5rem;
+						"
+					>
+						<div
+							style="
+								font-family: var(--mono);
+								font-size: 0.62rem;
+								letter-spacing: 0.22em;
+								color: #4ade80;
+								margin-bottom: 0.9rem;
+							"
+						>
+							// PRZYK&#321;AD &mdash; nasze zadanie krok po kroku
+						</div>
+
+						<div
+							style="
+								font-size: 0.85rem;
+								line-height: 1.85;
+								color: var(--text);
+							"
+						>
+							<strong
+								style="color: #fff; font-family: var(--mono)"
+								>Macierz A i wyznacznik
+								g&#322;&oacute;wny:</strong
+							><br />
+							<span
+								style="
+									font-family: var(--mono);
+									color: var(--text-dim);
+								"
+							>
+								det(A) = 1&middot;(1&middot;5 &minus;
+								3&middot;(&minus;1)) &minus;
+								2&middot;(2&middot;5 &minus; 3&middot;3) +
+								1&middot;(2&middot;(&minus;1) &minus;
+								1&middot;3)<br />
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=
+								1&middot;8 &minus; 2&middot;1 +
+								1&middot;(&minus;5) = 8 &minus; 2 &minus; 5 =
+								<span style="color: var(--gold)">1</span> </span
+							><br /><br />
+
+							<strong
+								style="color: #fff; font-family: var(--mono)"
+								>Szukamy y &mdash; macierz D<sub>y</sub>
+								(zast&#281;pujemy kolumn&#281; 2 wyrazami
+								wolnymi [2, 0, &minus;3]):</strong
+							><br />
+							<span
+								style="
+									font-family: var(--mono);
+									color: var(--text-dim);
+								"
+							>
+								det(D<sub>y</sub>) = 1&middot;(0&middot;5
+								&minus; 3&middot;(&minus;3)) &minus;
+								2&middot;(2&middot;5 &minus; 3&middot;3) +
+								1&middot;(2&middot;(&minus;3) &minus;
+								0&middot;3)<br />
+								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=
+								1&middot;9 &minus; 2&middot;1 +
+								1&middot;(&minus;6) = 9 &minus; 2 &minus; 6 =
+								<span style="color: var(--gold)">1</span> </span
+							><br /><br />
+
+							<strong
+								style="color: #fff; font-family: var(--mono)"
+								>Wynik:</strong
+							>
+							<span
+								style="
+									font-family: var(--mono);
+									color: var(--cyan);
+									font-size: 1.05rem;
+								"
+							>
+								y = det(D<sub>y</sub>) / det(A) = 1 / 1 =
+								<span style="color: #4ade80; font-size: 1.15rem"
+									>1</span
+								> </span
+							><br /><br />
+
+							<span
+								style="
+									color: var(--text-dim);
+									font-size: 0.82rem;
+								"
+							>
+								Analogicznie: x = 1, z = &minus;1. Sprawdzenie:
+								podstaw do ka&#380;dego r&oacute;wnania &mdash;
+								wszystkie s&#261; spe&#322;nione &#10003;
+							</span>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="divider"></div>
+
+			<!-- ════════════════════════════════
+     MAPA POSTĘPU (QR)
+════════════════════════════════ -->
+			<section class="qr-section">
+				<div class="section-label">// mapa.postępu — lokalizacje</div>
+				<h2 class="section-title">Sekwencja <span>zagadek</span></h2>
+				<p
+					class="prose"
+					style="margin: 0 auto 0.5rem; text-align: center"
+				>
+					Każdy kod QR prowadzi do kolejnego modułu. Lokalizacje są
+					ukryte w budynku.
+				</p>
+
+				<div class="qr-grid">
+					<div class="qr-item active">
+						<div class="qr-box">📱</div>
+						<div class="qr-label">Start<br />Ta strona</div>
+					</div>
+					<div class="qr-item locked">
+						<div class="qr-box">░░</div>
+						<div class="qr-label">QR #1<br />???</div>
+					</div>
+					<div class="qr-item locked">
+						<div class="qr-box">░░</div>
+						<div class="qr-label">QR #2<br />???</div>
+					</div>
+					<div class="qr-item locked">
+						<div class="qr-box">░░</div>
+						<div class="qr-label">QR #3<br />???</div>
+					</div>
+					<div class="qr-item locked">
+						<div class="qr-box">🔑</div>
+						<div class="qr-label">FINAŁ<br />Klucz główny</div>
+					</div>
+				</div>
+			</section>
+
+			<footer>
+				<p>
+					MATRIX-7 RECOVERY PROTOCOL //
+					<span>WYDZIAŁ MATEMATYKI</span> // SESJA AKTYWNA
+				</p>
+				<p style="margin-top: 0.5rem; color: #2a3a50">
+					// v1.0.0 — wszystkie prawa do kluczy zarezerwowane
+				</p>
+			</footer>
+		</div>
+
+		<!-- ════════════════════════════════
+     JS
+════════════════════════════════ -->
+		<script>
+			/* ── MATRIX RAIN (math symbols) ── */
+			(function () {
+				const canvas = document.getElementById("matrix-canvas");
+				const ctx = canvas.getContext("2d");
+				const chars = "01∆∇detABCDxyzλ√∑∫πΩ[]|=+−×÷012345678910";
+				const size = 14;
+				let cols, drops;
+
+				function resize() {
+					canvas.width = window.innerWidth;
+					canvas.height = window.innerHeight;
+					cols = Math.floor(canvas.width / size);
+					drops = drops ? drops.slice(0, cols) : [];
+					while (drops.length < cols) drops.push(Math.random() * -50);
+				}
+
+				resize();
+				window.addEventListener("resize", resize);
+
+				function draw() {
+					ctx.fillStyle = "rgba(7,11,20,0.08)";
+					ctx.fillRect(0, 0, canvas.width, canvas.height);
+					ctx.font = size + "px Share Tech Mono, monospace";
+
+					for (let i = 0; i < cols; i++) {
+						const ch =
+							chars[Math.floor(Math.random() * chars.length)];
+						const x = i * size;
+						const y = drops[i] * size;
+						const g = Math.random();
+						if (g > 0.85) ctx.fillStyle = "#00D4FF";
+						else if (g > 0.65) ctx.fillStyle = "#7B2FFF";
+						else ctx.fillStyle = "#1A3A5C";
+						ctx.fillText(ch, x, y);
+						if (y > canvas.height && Math.random() > 0.975)
+							drops[i] = 0;
+						drops[i] += 0.4;
+					}
+				}
+
+				setInterval(draw, 45);
+			})();
+
+			/* ── HINT TOGGLE ── */
+			function toggleHint() {
+				const box = document.getElementById("hint-box");
+				const arrow = document.getElementById("hint-arrow");
+				box.classList.toggle("visible");
+				arrow.textContent = box.classList.contains("visible")
+					? "\u25BC"
+					: "\u25BA";
+			}
+
+			/* ── ANSWER CHECK ──
+   Układ 3×3: x=1, y=1, z=−1
+   Pytamy o y → poprawna odpowiedź: 1
+*/
+			let attempts = 0;
+
+			function checkAnswer() {
+				const val = parseFloat(document.getElementById("answer").value);
+				const fb = document.getElementById("feedback");
+				const reveal = document.getElementById("pw-reveal");
+				const explainer = document.getElementById("cramer-explainer");
+				attempts++;
+
+				fb.className = "feedback";
+				fb.style.display = "none";
+
+				if (isNaN(val)) {
+					fb.textContent =
+						"// B\u0141\u0104D: Wprowad\u017a warto\u015b\u0107 liczbow\u0105.";
+					fb.classList.add("err");
+					return;
+				}
+
+				if (val === 1) {
+					fb.textContent =
+						"// WERYFIKACJA POZYTYWNA :: y = 1 :: det(D)=1, det(Dy)=1 :: DOST\u0118P PRZYZNANY // pr\u00f3ba " +
+						attempts;
+					fb.classList.add("ok");
+					reveal.classList.add("show");
+					explainer.style.display = "block";
+					setTimeout(() => {
+						reveal.scrollIntoView({
+							behavior: "smooth",
+							block: "center",
+						});
+					}, 150);
+					setTimeout(() => {
+						explainer.scrollIntoView({
+							behavior: "smooth",
+							block: "start",
+						});
+					}, 1800);
+				} else {
+					const msgs = [
+						"// B\u0141\u0104DNA WARTO\u015a\u0106 :: y \u2260 " +
+							val +
+							" :: Sprawd\u017a obliczenie det(Dy) \u2014 zast\u0105p 2. kolumn\u0119 wyrazami wolnymi.",
+						"// DOST\u0118P ODM\u00d3WIONY :: Pr\u00f3ba " +
+							attempts +
+							". Wskaz\u00f3wka: det(A) = 1. Oblicz det(Dy) od nowa.",
+						"// ALERT :: " +
+							attempts +
+							" nieudane pr\u00f3by :: Skorzystaj z wskaz\u00f3wki \u2014 rozwini\u0119to krok po kroku.",
+					];
+					fb.textContent =
+						msgs[Math.min(attempts - 1, msgs.length - 1)];
+					fb.classList.add("err");
+					document.getElementById("answer").value = "";
+					document.getElementById("answer").focus();
+				}
+			}
+		</script>
+	</body>
+</html>

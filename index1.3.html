@@ -1,0 +1,2041 @@
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>
+			MATRIX-7 :: Modu&#322; 03 &mdash; Macierz Odwrotna 3&times;3
+		</title>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			:root {
+				--bg: #070b14;
+				--bg2: #0d1628;
+				--cyan: #00d4ff;
+				--violet: #7b2fff;
+				--red: #ff3366;
+				--gold: #ffd166;
+				--green: #4ade80;
+				--text: #c8d8ee;
+				--dim: #5a7090;
+				--mono: "Share Tech Mono", monospace;
+				--sans: "Inter", sans-serif;
+			}
+
+			html {
+				scroll-behavior: smooth;
+			}
+
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--sans);
+				overflow-x: hidden;
+				min-height: 100vh;
+			}
+
+			#matrix-canvas {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				z-index: 0;
+				opacity: 0.13;
+				pointer-events: none;
+			}
+
+			.layer {
+				position: relative;
+				z-index: 1;
+			}
+
+			/* ── STATUS BAR ── */
+			.statusbar {
+				position: sticky;
+				top: 0;
+				z-index: 100;
+				background: rgba(7, 11, 20, 0.95);
+				backdrop-filter: blur(12px);
+				border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+				padding: 0.55rem clamp(1rem, 4vw, 3rem);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+			}
+
+			.sb-left {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				color: var(--dim);
+			}
+
+			.sb-left .sep {
+				color: rgba(255, 255, 255, 0.08);
+			}
+			.sb-left strong {
+				color: #fff;
+			}
+
+			.blink-dot {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: var(--red);
+				animation: blink 1.2s ease-in-out infinite;
+				flex-shrink: 0;
+			}
+
+			@keyframes blink {
+				0%,
+				100% {
+					opacity: 1;
+				}
+				50% {
+					opacity: 0.15;
+				}
+			}
+
+			.prog-wrap {
+				display: flex;
+				align-items: center;
+				gap: 0.65rem;
+				font-family: var(--mono);
+				font-size: 0.62rem;
+				color: var(--dim);
+			}
+
+			.prog-track {
+				width: 100px;
+				height: 3px;
+				background: rgba(255, 255, 255, 0.05);
+				border-radius: 99px;
+				overflow: hidden;
+			}
+
+			.prog-fill {
+				height: 100%;
+				background: linear-gradient(90deg, var(--cyan), var(--violet));
+				border-radius: 99px;
+				width: 60%;
+				transition: width 0.8s ease;
+			}
+
+			/* ── HERO ── */
+			.hero {
+				min-height: 52vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				padding: 3.5rem 1.5rem 2.5rem;
+				gap: 1.1rem;
+			}
+
+			.breadcrumb {
+				font-family: var(--mono);
+				font-size: 0.62rem;
+				letter-spacing: 0.2em;
+				color: var(--dim);
+				display: flex;
+				align-items: center;
+				gap: 0.45rem;
+				flex-wrap: wrap;
+				justify-content: center;
+			}
+
+			.bc-sep {
+				color: var(--cyan);
+			}
+			.bc-done {
+				color: var(--green);
+			}
+			.bc-now {
+				color: var(--cyan);
+			}
+
+			.alert-badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				border: 1px solid rgba(255, 51, 102, 0.45);
+				padding: 0.32em 0.9em;
+				border-radius: 2px;
+				font-family: var(--mono);
+				font-size: 0.65rem;
+				letter-spacing: 0.22em;
+				color: var(--red);
+				animation: alert-glow 2s ease-in-out infinite;
+			}
+
+			@keyframes alert-glow {
+				0%,
+				100% {
+					box-shadow: 0 0 6px rgba(255, 51, 102, 0.1);
+				}
+				50% {
+					box-shadow: 0 0 20px rgba(255, 51, 102, 0.35);
+				}
+			}
+
+			.hero-title {
+				font-family: var(--mono);
+				font-size: clamp(1.8rem, 6vw, 3.8rem);
+				line-height: 1.1;
+				color: #fff;
+			}
+
+			.hero-title .c {
+				color: var(--cyan);
+				text-shadow: 0 0 26px var(--cyan);
+			}
+			.hero-title .v {
+				color: var(--violet);
+				text-shadow: 0 0 26px var(--violet);
+			}
+
+			.hero-log {
+				font-family: var(--mono);
+				font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+				color: var(--dim);
+				line-height: 1.75;
+				max-width: 500px;
+			}
+
+			.hero-log .p::before {
+				content: "// ";
+				color: var(--cyan);
+			}
+
+			/* ── LAYOUT ── */
+			.section {
+				padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 3.5rem);
+				max-width: 820px;
+				margin: 0 auto;
+			}
+
+			.section-label {
+				font-family: var(--mono);
+				font-size: 0.6rem;
+				letter-spacing: 0.32em;
+				color: var(--cyan);
+				text-transform: uppercase;
+				margin-bottom: 0.9rem;
+			}
+
+			.section-title {
+				font-family: var(--mono);
+				font-size: clamp(1.15rem, 3.2vw, 1.8rem);
+				color: #fff;
+				margin-bottom: 1.1rem;
+				line-height: 1.25;
+			}
+
+			.section-title span {
+				color: var(--violet);
+			}
+
+			.prose {
+				font-size: clamp(0.85rem, 1.9vw, 0.97rem);
+				line-height: 1.85;
+				color: var(--text);
+				font-weight: 300;
+			}
+
+			.divider {
+				height: 1px;
+				background: linear-gradient(
+					90deg,
+					transparent,
+					rgba(0, 212, 255, 0.18),
+					transparent
+				);
+				max-width: 820px;
+				margin: 0 auto;
+			}
+
+			/* ── NARRATIVE ALERT ── */
+			.narrative-alert {
+				background: rgba(255, 51, 102, 0.05);
+				border: 1px solid rgba(255, 51, 102, 0.22);
+				border-left: 3px solid var(--red);
+				border-radius: 0 5px 5px 0;
+				padding: 1.1rem 1.4rem;
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				color: var(--text);
+				line-height: 1.75;
+				margin-bottom: 1.8rem;
+			}
+
+			.narrative-alert .nal {
+				font-size: 0.62rem;
+				letter-spacing: 0.18em;
+				color: var(--red);
+				margin-bottom: 0.45rem;
+			}
+
+			/* ── DEFINICJA CARD ── */
+			.def-card {
+				background: rgba(0, 212, 255, 0.04);
+				border: 1px solid rgba(0, 212, 255, 0.18);
+				border-left: 3px solid var(--cyan);
+				border-radius: 0 8px 8px 0;
+				padding: 1.4rem 1.6rem;
+				margin-bottom: 1.5rem;
+			}
+
+			.def-tag {
+				font-family: var(--mono);
+				font-size: 0.6rem;
+				letter-spacing: 0.3em;
+				color: var(--cyan);
+				text-transform: uppercase;
+				margin-bottom: 0.7rem;
+			}
+
+			.def-text {
+				font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+				line-height: 1.9;
+				color: var(--text);
+			}
+
+			.def-formula {
+				font-family: var(--mono);
+				font-size: clamp(0.88rem, 2vw, 1.05rem);
+				color: #fff;
+				background: rgba(0, 0, 0, 0.35);
+				padding: 0.8rem 1.1rem;
+				border-radius: 4px;
+				margin: 0.8rem 0;
+				line-height: 2.1;
+				text-align: center;
+			}
+
+			.def-formula .fc {
+				color: var(--cyan);
+			}
+			.def-formula .fg {
+				color: var(--gold);
+			}
+			.def-formula .fv {
+				color: var(--violet);
+			}
+
+			/* ── THEORY TOGGLE ── */
+			.theory-toggle {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.55rem;
+				background: rgba(123, 47, 255, 0.07);
+				border: 1px solid rgba(123, 47, 255, 0.28);
+				color: var(--violet);
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				letter-spacing: 0.1em;
+				padding: 0.55em 1.3em;
+				border-radius: 4px;
+				cursor: pointer;
+				transition:
+					background 0.2s,
+					box-shadow 0.2s;
+				margin-bottom: 1.1rem;
+			}
+
+			.theory-toggle:hover {
+				background: rgba(123, 47, 255, 0.14);
+				box-shadow: 0 0 18px rgba(123, 47, 255, 0.18);
+			}
+
+			.theory-box {
+				background: rgba(8, 6, 20, 0.9);
+				border: 1px solid rgba(123, 47, 255, 0.18);
+				border-radius: 6px;
+				padding: 1.3rem 1.4rem;
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				line-height: 1.95;
+				color: var(--text);
+				margin-bottom: 1.4rem;
+				display: none;
+				animation: fadein 0.3s ease;
+			}
+
+			.theory-box.visible {
+				display: block;
+			}
+
+			@keyframes fadein {
+				from {
+					opacity: 0;
+					transform: translateY(4px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			.theory-box .tv {
+				color: var(--violet);
+			}
+			.theory-box .tc {
+				color: var(--cyan);
+			}
+			.theory-box .tg {
+				color: var(--gold);
+			}
+
+			/* ── PUZZLE TERMINAL ── */
+			.puzzle-wrap {
+				background: rgba(7, 11, 20, 0.98);
+				border: 1px solid rgba(0, 212, 255, 0.18);
+				border-radius: 8px;
+				padding: clamp(1.2rem, 3.5vw, 2rem);
+				margin-top: 1.2rem;
+				box-shadow: 0 0 60px rgba(0, 212, 255, 0.05);
+				position: relative;
+				overflow: hidden;
+			}
+
+			.puzzle-wrap::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: -200%;
+				right: -200%;
+				height: 2px;
+				background: linear-gradient(
+					90deg,
+					transparent 25%,
+					var(--cyan) 50%,
+					transparent 75%
+				);
+				animation: scanline 4.5s linear infinite;
+			}
+
+			@keyframes scanline {
+				from {
+					left: -200%;
+				}
+				to {
+					left: 200%;
+				}
+			}
+
+			.t-header {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+				padding-bottom: 0.85rem;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+				margin-bottom: 1.2rem;
+			}
+
+			.tdot {
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+			}
+			.tdot.r {
+				background: var(--red);
+			}
+			.tdot.y {
+				background: var(--gold);
+			}
+			.tdot.g {
+				background: var(--green);
+			}
+
+			.t-title {
+				font-family: var(--mono);
+				font-size: 0.62rem;
+				color: var(--dim);
+				margin-left: 0.35rem;
+				letter-spacing: 0.08em;
+			}
+
+			.t-prompt {
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				color: var(--green);
+				line-height: 1.75;
+				margin-bottom: 1.2rem;
+			}
+
+			.t-prompt .p::before {
+				content: "> ";
+				color: var(--cyan);
+			}
+
+			/* ── MATRIX DISPLAY ── */
+			.matrix-area {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 1.5rem;
+				flex-wrap: wrap;
+				background: rgba(0, 0, 0, 0.35);
+				border-radius: 6px;
+				padding: 1.4rem 1rem;
+				margin: 1.2rem 0;
+			}
+
+			.mx-block {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.mx-label {
+				font-family: var(--mono);
+				font-size: 0.6rem;
+				letter-spacing: 0.14em;
+				color: var(--dim);
+			}
+
+			.mx-row {
+				display: flex;
+				align-items: center;
+			}
+
+			.mx-brk {
+				font-family: var(--mono);
+				font-size: 3rem;
+				line-height: 1;
+				font-weight: 100;
+				padding: 0 0.1em;
+			}
+
+			.mx-brk.bc {
+				color: var(--cyan);
+			}
+			.mx-brk.bv {
+				color: var(--violet);
+			}
+			.mx-brk.bg {
+				color: var(--green);
+			}
+
+			.mx-cells-3 {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 0.2em 0.7em;
+				padding: 0.15em 0.1em;
+			}
+
+			.mx-cell {
+				font-family: var(--mono);
+				font-size: 1rem;
+				color: #fff;
+				text-align: center;
+				min-width: 1.5em;
+			}
+
+			.mx-cell.unk {
+				color: var(--red);
+				text-shadow: 0 0 8px var(--red);
+				animation: blink 1.2s ease-in-out infinite;
+			}
+
+			.mx-op {
+				font-family: var(--mono);
+				font-size: 1.3rem;
+				color: var(--dim);
+			}
+			.mx-eq {
+				font-family: var(--mono);
+				font-size: 1.1rem;
+				color: var(--cyan);
+			}
+
+			/* ── INPUT MATRIX ── */
+			.input-matrix-area {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin: 1.4rem 0;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+			}
+
+			.inp-brk {
+				font-family: var(--mono);
+				font-size: 3.8rem;
+				line-height: 1;
+				font-weight: 100;
+				color: var(--violet);
+				user-select: none;
+			}
+
+			.inp-cells-3 {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 0.55rem;
+				padding: 0 0.3rem;
+			}
+
+			.inp-wrap {
+				position: relative;
+			}
+
+			.inp-wrap input {
+				width: 58px;
+				height: 58px;
+				background: rgba(13, 22, 40, 0.9);
+				border: 1px solid rgba(123, 47, 255, 0.3);
+				border-radius: 5px;
+				text-align: center;
+				font-family: var(--mono);
+				font-size: 1.1rem;
+				color: var(--violet);
+				font-weight: 600;
+				outline: none;
+				transition:
+					border-color 0.2s,
+					box-shadow 0.2s;
+				-moz-appearance: textfield;
+			}
+
+			.inp-wrap input::-webkit-outer-spin-button,
+			.inp-wrap input::-webkit-inner-spin-button {
+				-webkit-appearance: none;
+			}
+
+			.inp-wrap input:focus {
+				border-color: var(--violet);
+				box-shadow:
+					0 0 0 2px rgba(123, 47, 255, 0.18),
+					0 0 14px rgba(123, 47, 255, 0.2);
+				background: rgba(20, 12, 40, 0.95);
+			}
+
+			.inp-wrap input.correct {
+				border-color: var(--green);
+				color: var(--green);
+				box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.15);
+			}
+
+			.inp-wrap input.wrong {
+				border-color: var(--red);
+				color: var(--red);
+				animation: shake 0.35s ease;
+			}
+
+			@keyframes shake {
+				0%,
+				100% {
+					transform: translateX(0);
+				}
+				25% {
+					transform: translateX(-4px);
+				}
+				75% {
+					transform: translateX(4px);
+				}
+			}
+
+			.inp-sub {
+				position: absolute;
+				bottom: 3px;
+				right: 5px;
+				font-family: var(--mono);
+				font-size: 0.5rem;
+				color: rgba(123, 47, 255, 0.4);
+				pointer-events: none;
+			}
+
+			@media (max-width: 420px) {
+				.inp-wrap input {
+					width: 48px;
+					height: 48px;
+					font-size: 0.95rem;
+				}
+				.inp-cells-3 {
+					gap: 0.4rem;
+				}
+			}
+
+			/* ── HINT ── */
+			.hint-btn {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				background: none;
+				border: 1px solid rgba(0, 212, 255, 0.2);
+				color: var(--dim);
+				font-family: var(--mono);
+				font-size: 0.7rem;
+				letter-spacing: 0.1em;
+				padding: 0.5em 1.1em;
+				border-radius: 4px;
+				cursor: pointer;
+				transition: all 0.2s;
+				margin-bottom: 0.9rem;
+			}
+
+			.hint-btn:hover {
+				border-color: var(--cyan);
+				color: var(--cyan);
+			}
+
+			.hint-reveal {
+				background: rgba(0, 212, 255, 0.04);
+				border: 1px solid rgba(0, 212, 255, 0.12);
+				border-radius: 5px;
+				padding: 1rem 1.2rem;
+				font-family: var(--mono);
+				font-size: 0.74rem;
+				color: var(--dim);
+				line-height: 1.9;
+				margin-bottom: 1.1rem;
+				display: none;
+				animation: fadein 0.3s ease;
+			}
+
+			.hint-reveal.show {
+				display: block;
+			}
+			.hint-reveal .hc {
+				color: var(--cyan);
+			}
+			.hint-reveal .hg {
+				color: var(--gold);
+			}
+			.hint-reveal .hm {
+				font-family: var(--mono);
+				color: #fff;
+				background: rgba(0, 0, 0, 0.25);
+				padding: 0.5rem 0.7rem;
+				border-radius: 3px;
+				margin: 0.4rem 0;
+				line-height: 2;
+				display: block;
+			}
+
+			/* ── VERIFY BTN ── */
+			.verify-btn {
+				width: 100%;
+				background: linear-gradient(
+					135deg,
+					var(--violet) 0%,
+					#5a1fcc 100%
+				);
+				border: none;
+				border-radius: 6px;
+				padding: 0.85em 2em;
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				letter-spacing: 0.18em;
+				color: #fff;
+				font-weight: 700;
+				cursor: pointer;
+				transition:
+					transform 0.15s,
+					box-shadow 0.2s;
+				text-transform: uppercase;
+				margin-top: 0.5rem;
+			}
+
+			.verify-btn:hover {
+				transform: translateY(-1px);
+				box-shadow: 0 6px 24px rgba(123, 47, 255, 0.4);
+			}
+
+			.verify-btn:disabled {
+				opacity: 0.4;
+				cursor: default;
+				transform: none;
+			}
+
+			/* ── FEEDBACK ── */
+			.feedback {
+				margin-top: 0.9rem;
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				padding: 0.7em 1.05em;
+				border-radius: 4px;
+				display: none;
+				animation: fadein 0.3s ease;
+			}
+
+			.feedback.ok {
+				display: block;
+				background: rgba(74, 222, 128, 0.07);
+				border: 1px solid rgba(74, 222, 128, 0.28);
+				color: var(--green);
+			}
+
+			.feedback.err {
+				display: block;
+				background: rgba(255, 51, 102, 0.07);
+				border: 1px solid rgba(255, 51, 102, 0.28);
+				color: var(--red);
+			}
+
+			/* ── UNLOCK ── */
+			.unlock-panel {
+				margin-top: 1.6rem;
+				background: rgba(0, 212, 255, 0.03);
+				border: 1px solid rgba(0, 212, 255, 0.22);
+				border-radius: 8px;
+				padding: 1.7rem;
+				text-align: center;
+				display: none;
+				animation: fadein 0.6s ease;
+			}
+
+			.unlock-panel.show {
+				display: block;
+			}
+
+			.unlock-icon {
+				font-size: 2.4rem;
+				margin-bottom: 0.65rem;
+				animation: float 2.5s ease-in-out infinite;
+			}
+
+			@keyframes float {
+				0%,
+				100% {
+					transform: translateY(0);
+				}
+				50% {
+					transform: translateY(-6px);
+				}
+			}
+
+			.unlock-label {
+				font-family: var(--mono);
+				font-size: 0.58rem;
+				letter-spacing: 0.42em;
+				color: var(--dim);
+				margin-bottom: 0.55rem;
+			}
+
+			.unlock-code {
+				font-family: var(--mono);
+				font-size: clamp(1.4rem, 5vw, 2.3rem);
+				color: var(--cyan);
+				letter-spacing: 0.35em;
+				text-shadow: 0 0 28px var(--cyan);
+				font-weight: 700;
+				margin-bottom: 0.4rem;
+			}
+
+			.unlock-frags {
+				display: flex;
+				justify-content: center;
+				gap: 0.45rem;
+				flex-wrap: wrap;
+				margin: 1rem 0;
+			}
+
+			.uf {
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				padding: 0.28em 0.65em;
+				border-radius: 3px;
+				border: 1px solid rgba(255, 255, 255, 0.06);
+				color: var(--dim);
+			}
+
+			.uf.done {
+				background: rgba(0, 212, 255, 0.08);
+				border-color: rgba(0, 212, 255, 0.32);
+				color: var(--cyan);
+			}
+			.uf.just {
+				background: rgba(74, 222, 128, 0.08);
+				border-color: rgba(74, 222, 128, 0.35);
+				color: var(--green);
+				animation: pulse-g 2s infinite;
+			}
+
+			@keyframes pulse-g {
+				0%,
+				100% {
+					box-shadow: 0 0 4px rgba(74, 222, 128, 0.15);
+				}
+				50% {
+					box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
+				}
+			}
+
+			.unlock-next {
+				font-family: var(--mono);
+				font-size: 0.76rem;
+				color: var(--dim);
+				line-height: 1.85;
+				margin-top: 0.9rem;
+			}
+
+			.unlock-next .arrow {
+				color: var(--gold);
+			}
+			.unlock-next .loc {
+				color: #fff;
+			}
+
+			/* ── EXPLAINER ── */
+			.explainer {
+				display: none;
+				margin-top: 2.5rem;
+				animation: fadein 0.6s ease;
+			}
+			.explainer.show {
+				display: block;
+			}
+
+			.exp-block {
+				border-radius: 0 6px 6px 0;
+				padding: 1.2rem 1.4rem;
+				margin-bottom: 1.1rem;
+				font-size: clamp(0.83rem, 1.8vw, 0.93rem);
+				line-height: 1.85;
+				color: var(--text);
+			}
+
+			.exp-block.cyan-l {
+				background: rgba(13, 22, 40, 0.8);
+				border: 1px solid rgba(0, 212, 255, 0.13);
+				border-left: 3px solid var(--cyan);
+			}
+			.exp-block.violet-l {
+				background: rgba(123, 47, 255, 0.06);
+				border: 1px solid rgba(123, 47, 255, 0.22);
+				border-left: 3px solid var(--violet);
+			}
+			.exp-block.green-l {
+				background: rgba(74, 222, 128, 0.04);
+				border: 1px solid rgba(74, 222, 128, 0.18);
+				border-radius: 6px;
+				border-left: 3px solid var(--green);
+			}
+
+			.exp-tag {
+				font-family: var(--mono);
+				font-size: 0.58rem;
+				letter-spacing: 0.32em;
+				text-transform: uppercase;
+				margin-bottom: 0.55rem;
+			}
+			.exp-tag.tc {
+				color: var(--cyan);
+			}
+			.exp-tag.tv {
+				color: var(--violet);
+			}
+			.exp-tag.tg {
+				color: var(--green);
+			}
+
+			.formula-box {
+				font-family: var(--mono);
+				font-size: clamp(0.8rem, 1.9vw, 0.94rem);
+				color: #fff;
+				background: rgba(0, 0, 0, 0.35);
+				padding: 0.85rem 1.1rem;
+				border-radius: 4px;
+				line-height: 2.2;
+				margin: 0.7rem 0;
+				text-align: center;
+			}
+
+			.algo-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+				gap: 0.8rem;
+				margin: 0.9rem 0 1.2rem;
+			}
+
+			.algo-card {
+				background: rgba(13, 22, 40, 0.7);
+				border: 1px solid rgba(255, 255, 255, 0.07);
+				border-radius: 6px;
+				padding: 1rem;
+			}
+			.algo-num {
+				font-family: var(--mono);
+				font-size: 0.58rem;
+				color: var(--dim);
+				margin-bottom: 0.3rem;
+			}
+			.algo-title {
+				font-family: var(--mono);
+				font-size: 0.76rem;
+				color: var(--cyan);
+				margin-bottom: 0.35rem;
+			}
+			.algo-desc {
+				font-size: 0.79rem;
+				color: var(--dim);
+				line-height: 1.6;
+			}
+
+			/* ── FRAGMENTS ── */
+			.frags-row {
+				display: flex;
+				justify-content: center;
+				gap: 0.5rem;
+				flex-wrap: wrap;
+				font-family: var(--mono);
+				font-size: 0.85rem;
+				margin-top: 1.4rem;
+			}
+
+			.frag-chip {
+				padding: 0.42em 0.9em;
+				border-radius: 4px;
+				border: 1px solid rgba(255, 255, 255, 0.07);
+				color: var(--dim);
+				white-space: nowrap;
+			}
+			.frag-chip.collected {
+				background: rgba(0, 212, 255, 0.08);
+				border-color: rgba(0, 212, 255, 0.32);
+				color: var(--cyan);
+			}
+			.frag-chip.done3 {
+				background: rgba(74, 222, 128, 0.06);
+				border-color: rgba(74, 222, 128, 0.25);
+				color: var(--green);
+			}
+			.frag-chip.unlocked {
+				background: rgba(74, 222, 128, 0.08);
+				border-color: rgba(74, 222, 128, 0.35);
+				color: var(--green);
+				animation: pulse-g 2s infinite;
+			}
+			.frag-chip.plus {
+				border: none;
+				color: var(--dim);
+				display: flex;
+				align-items: center;
+			}
+
+			footer {
+				text-align: center;
+				padding: 2rem 1.5rem;
+				font-family: var(--mono);
+				font-size: 0.6rem;
+				color: var(--dim);
+				letter-spacing: 0.15em;
+				border-top: 1px solid rgba(255, 255, 255, 0.03);
+			}
+
+			footer span {
+				color: var(--cyan);
+			}
+		</style>
+	</head>
+	<body>
+		<canvas id="matrix-canvas"></canvas>
+
+		<div class="layer">
+			<!-- ── STATUS BAR ── -->
+			<div class="statusbar">
+				<div class="sb-left">
+					<div class="blink-dot"></div>
+					<span>MATRIX-7</span>
+					<span class="sep">|</span>
+					<span
+						>MODU&#321;&nbsp;<strong>03</strong>&nbsp;/&nbsp;05</span
+					>
+					<span class="sep">|</span>
+					<span style="color: var(--red)">SZYFROWANIE AKTYWNE</span>
+				</div>
+				<div class="prog-wrap">
+					<span>POST&#280;P</span>
+					<div class="prog-track">
+						<div class="prog-fill" id="prog-fill"></div>
+					</div>
+					<span id="prog-label">60%</span>
+				</div>
+			</div>
+
+			<!-- ── HERO ── -->
+			<section class="hero">
+				<div class="breadcrumb">
+					<span>START</span>
+					<span class="bc-sep">&#8250;</span>
+					<span class="bc-done">ZAG. 0 &#10003;</span>
+					<span class="bc-sep">&#8250;</span>
+					<span class="bc-done">MOD. 01 &#10003;</span>
+					<span class="bc-sep">&#8250;</span>
+					<span class="bc-done">MOD. 02 &#10003;</span>
+					<span class="bc-sep">&#8250;</span>
+					<span class="bc-now"
+						>MODU&#321; 03 &mdash; MACIERZ ODWROTNA 3&times;3</span
+					>
+				</div>
+
+				<div class="alert-badge">
+					&#9888; ALERT :: MODU&#321; 03 :: WYMAGANA INWERSJA MACIERZY
+				</div>
+
+				<h1 class="hero-title">
+					MACIERZ<br />
+					<span class="c">OD</span><span class="v">WRO</span
+					><span class="c">TNA</span>
+					<span style="font-size: 0.6em; color: var(--dim)">
+						3&times;3</span
+					>
+				</h1>
+
+				<div class="hero-log">
+					<p class="p">Trzy fragmenty klucza odczytane.</p>
+					<p class="p">
+						Aktywuj&#281; g&#322;&oacute;wny modu&#322;
+						szyfruj&#261;cy&hellip;
+					</p>
+					<p class="p">
+						Wymaga wyznaczenia pe&#322;nej macierzy odwrotnej
+						A&#8315;&#185;.
+					</p>
+				</div>
+			</section>
+
+			<div class="divider"></div>
+
+			<!-- ── FABU&#321;A ── -->
+			<section class="section">
+				<div class="section-label">
+					// log.systemowy &mdash; 06:17:53
+				</div>
+				<h2 class="section-title">
+					Ostatnia <span>linia obrony</span>
+				</h2>
+
+				<div class="narrative-alert">
+					<div class="nal">
+						// KOMUNIKAT SYSTEMOWY :: PRIORYTET MAKSYMALNY
+					</div>
+					MATRIX-7 uruchomi&#322; ostatni&#261; warstw&#281;
+					szyfrowania &mdash; najbardziej z&#322;o&#380;on&#261;.
+					Zaszyfrowane dane s&#261; zabezpieczone macierz&#261;
+					3&times;3, kt&oacute;rej odwrotno&#347;ci administrator nie
+					zostawi&#322; w dzienniku.<br /><br />
+					Musisz
+					<strong style="color: #fff"
+						>samodzielnie wyznaczy&#263; ca&#322;&#261; macierz
+						A&#8315;&#185;</strong
+					>
+					i poda&#263; element z pozycji [2,3]. To przedostatni
+					fragment klucza deszyfruj&#261;cego.
+				</div>
+			</section>
+
+			<div class="divider"></div>
+
+			<!-- ── DEFINICJA ── -->
+			<section class="section">
+				<div class="section-label">
+					// teoria &mdash; macierz odwrotna
+				</div>
+				<h2 class="section-title">
+					Definicja i <span>wz&oacute;r</span>
+				</h2>
+
+				<!-- Definicja 1 -->
+				<div class="def-card">
+					<div class="def-tag">// DEFINICJA</div>
+					<div class="def-text">
+						Macierz&#261; odwrotn&#261; do macierzy kwadratowej
+						<strong style="color: #fff">A</strong> stopnia n
+						nazywamy macierz
+						<strong style="color: var(--cyan)"
+							>A&#8315;&#185;</strong
+						>
+						spe&#322;niaj&#261;c&#261; warunek:
+					</div>
+					<div class="def-formula">
+						<span class="fc">A</span> &middot;
+						<span class="fc">A&#8315;&#185;</span>
+						&nbsp;=&nbsp;
+						<span class="fc">A&#8315;&#185;</span> &middot;
+						<span class="fc">A</span>
+						&nbsp;=&nbsp;
+						<span class="fg">I<sub>n</sub></span>
+					</div>
+					<div
+						class="def-text"
+						style="font-size: 0.85rem; color: var(--dim)"
+					>
+						Macierz odwrotna istnieje wtedy i tylko wtedy, gdy
+						<strong style="color: var(--gold)"
+							>det(A) &ne; 0</strong
+						>
+						(macierz nieosobliwa).
+					</div>
+				</div>
+
+				<!-- Wzór ogólny -->
+				<div
+					class="def-card"
+					style="
+						border-left-color: var(--violet);
+						background: rgba(123, 47, 255, 0.04);
+						border-color: rgba(123, 47, 255, 0.18);
+					"
+				>
+					<div class="def-tag" style="color: var(--violet)">
+						// WZ&Oacute;R OBLICZENIOWY
+					</div>
+					<div class="def-text">
+						Dla macierzy nieosobliwej
+						<strong style="color: #fff"
+							>A = [a<sub>ij</sub>]</strong
+						>
+						macierz odwrotna wyra&#380;a si&#281; przez macierz
+						do&#322;&#261;czon&#261; (adjunkt):
+					</div>
+					<div class="def-formula">
+						<span class="fc">A&#8315;&#185;</span>
+						&nbsp;=&nbsp;
+						<span class="fv">1 / det(A)</span>
+						&nbsp;&middot;&nbsp;
+						<span class="fg">A<sup>D</sup></span>
+					</div>
+					<div
+						class="def-text"
+						style="
+							font-size: 0.84rem;
+							color: var(--dim);
+							margin-top: 0.4rem;
+						"
+					>
+						gdzie
+						<span style="color: var(--gold)">A<sup>D</sup></span> to
+						macierz do&#322;&#261;czona &mdash; transponowana
+						macierz dope&#322;nie&#324; algebraicznych
+						D<sub>ij</sub>. Dope&#322;nienie D<sub>ij</sub> =
+						(&minus;1)<sup>i+j</sup> &middot; M<sub>ij</sub>, gdzie
+						M<sub>ij</sub> to minor (wyznacznik podmacierzy po
+						usuni&#281;ciu wiersza i oraz kolumny j).
+					</div>
+				</div>
+
+				<!-- Kroki -->
+				<button class="theory-toggle" onclick="toggleTheory()">
+					<span id="th-arr">&#9654;</span> ALGORYTM &mdash; KROK PO
+					KROKU
+				</button>
+
+				<div class="theory-box" id="theory-box">
+					<div class="tv">
+						// Jak wyznaczy&#263; A&#8315;&#185; dla macierzy
+						3&times;3:
+					</div>
+					<br />
+					<div>
+						<span class="tg">Krok 1.</span> Oblicz
+						<span class="tc">det(A)</span>. Je&#347;li = 0 &rarr;
+						macierz nieodwracalna.
+					</div>
+					<div>
+						<span class="tg">Krok 2.</span> Wyznacz
+						<span class="tc">minory M<sub>ij</sub></span> &mdash;
+						wyznaczniki macierzy 2&times;2 po usuni&#281;ciu wiersza
+						i i kolumny j.
+					</div>
+					<div>
+						<span class="tg">Krok 3.</span> Oblicz
+						<span class="tc"
+							>dope&#322;nienia D<sub>ij</sub> = (&minus;1)<sup
+								>i+j</sup
+							>
+							&middot; M<sub>ij</sub></span
+						>.
+					</div>
+					<div>
+						<span class="tg">Krok 4.</span> Utw&oacute;rz macierz
+						dope&#322;nie&#324; i
+						<span class="tc">transponuj j&#261;</span> &rarr;
+						A<sup>D</sup>.
+					</div>
+					<div>
+						<span class="tg">Krok 5.</span>
+						<span class="tc"
+							>A&#8315;&#185; = (1/det(A)) &middot; A<sup
+								>D</sup
+							></span
+						>.
+					</div>
+					<br />
+					<div class="tv">
+						// Szachownica znak&oacute;w dla macierzy 3&times;3:
+					</div>
+					<div style="color: #fff; margin: 0.5rem 0; line-height: 2">
+						+ &nbsp;&minus;&nbsp; +<br />
+						&minus;&nbsp; + &nbsp;&minus;<br />
+						+ &nbsp;&minus;&nbsp; +
+					</div>
+				</div>
+
+				<!-- TERMINAL Z ZADANIEM -->
+				<div class="puzzle-wrap">
+					<div class="t-header">
+						<div class="tdot r"></div>
+						<div class="tdot y"></div>
+						<div class="tdot g"></div>
+						<span class="t-title"
+							>MATRIX-7 :: inverse_3x3.exe :: AKTYWNY</span
+						>
+					</div>
+
+					<div class="t-prompt">
+						<p class="p">
+							Zidentyfikowano macierz szyfruj&#261;c&#261; A
+							(3&times;3).
+						</p>
+						<p class="p">
+							Wyznacz pe&#322;n&#261; macierz odwrotn&#261;
+							A&#8315;&#185;.
+						</p>
+						<p class="p" style="color: var(--gold)">
+							Wpisz wszystkie 9 element&oacute;w A&#8315;&#185;.
+							Mo&#380;liwe u&#322;amki (np. 0.5).
+						</p>
+					</div>
+
+					<!-- Macierz A (podana) -->
+					<div class="matrix-area">
+						<div class="mx-block">
+							<div class="mx-label">// macierz A (dana)</div>
+							<div class="mx-row">
+								<span class="mx-brk bc">[</span>
+								<div class="mx-cells-3">
+									<div class="mx-cell">1</div>
+									<div class="mx-cell">2</div>
+									<div class="mx-cell">3</div>
+									<div class="mx-cell">0</div>
+									<div class="mx-cell">1</div>
+									<div class="mx-cell">2</div>
+									<div class="mx-cell">1</div>
+									<div class="mx-cell">0</div>
+									<div class="mx-cell">1</div>
+								</div>
+								<span class="mx-brk bc">]</span>
+							</div>
+						</div>
+
+						<div class="mx-op">&middot;</div>
+
+						<div class="mx-block">
+							<div class="mx-label">
+								// A&#8315;&#185; (do wyznaczenia)
+							</div>
+							<div class="mx-row">
+								<span class="mx-brk bv">[</span>
+								<div class="mx-cells-3">
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+									<div class="mx-cell unk">?</div>
+								</div>
+								<span class="mx-brk bv">]</span>
+							</div>
+						</div>
+
+						<div class="mx-eq">=</div>
+
+						<div class="mx-block">
+							<div class="mx-label">// macierz I</div>
+							<div class="mx-row">
+								<span class="mx-brk bg">[</span>
+								<div class="mx-cells-3">
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										1
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										0
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										0
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										0
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										1
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										0
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										0
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										0
+									</div>
+									<div
+										class="mx-cell"
+										style="color: var(--green)"
+									>
+										1
+									</div>
+								</div>
+								<span class="mx-brk bg">]</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Inputy 3x3 -->
+					<div
+						style="
+							font-family: var(--mono);
+							font-size: 0.7rem;
+							color: var(--dim);
+							margin-bottom: 0.6rem;
+							text-align: center;
+						"
+					>
+						// Wprowad&#378; elementy macierzy A&#8315;&#185;
+						(wierszami):
+					</div>
+
+					<div class="input-matrix-area">
+						<span class="inp-brk">[</span>
+						<div class="inp-cells-3">
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m11"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">1,1</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m12"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">1,2</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m13"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">1,3</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m21"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">2,1</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m22"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">2,2</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m23"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span
+									class="inp-sub"
+									style="color: rgba(255, 51, 102, 0.7)"
+									>2,3&#9889;</span
+								>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m31"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">3,1</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m32"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">3,2</span>
+							</div>
+							<div class="inp-wrap">
+								<input
+									type="number"
+									id="m33"
+									step="any"
+									autocomplete="off"
+									onkeydown="onEnter(event)"
+								/><span class="inp-sub">3,3</span>
+							</div>
+						</div>
+						<span class="inp-brk">]</span>
+					</div>
+
+					<!-- Wskazówka -->
+					<button class="hint-btn" onclick="toggleHint()">
+						<span id="h-arr">&#9654;</span> POKA&#379;
+						WSKAZ&Oacute;WK&#280;
+					</button>
+
+					<div class="hint-reveal" id="hint-reveal">
+						<div class="hc">
+							// det(A) &mdash; rozwiń wzd&#322;u&#380; pierwszej
+							kolumny:
+						</div>
+						<span class="hm">
+							det(A) = 1&middot;(1&middot;1&minus;2&middot;0)
+							&minus; 0&middot;(2&middot;1&minus;3&middot;0) +
+							1&middot;(2&middot;2&minus;3&middot;1)<br />
+							= 1&middot;1 &minus; 0 + 1&middot;1 =
+							<span style="color: var(--gold)">2</span>
+						</span>
+
+						<div class="hc" style="margin-top: 0.7rem">
+							// Dope&#322;nienia algebraiczne D<sub>ij</sub>
+							(szachownica znak&oacute;w
+							+&minus;+/&minus;+&minus;/+&minus;+):
+						</div>
+						<span class="hm">
+							D<sub>11</sub> = +|1,2;0,1| = +(1&minus;0) =
+							<span style="color: var(--gold)">1</span>
+							&nbsp;&nbsp; D<sub>12</sub> = &minus;|0,2;1,1| =
+							&minus;(0&minus;2) =
+							<span style="color: var(--gold)">2</span>
+							&nbsp;&nbsp; D<sub>13</sub> = +|0,1;1,0| =
+							+(0&minus;1) =
+							<span style="color: var(--gold)">&minus;1</span
+							><br />
+							D<sub>21</sub> = &minus;|2,3;0,1| =
+							&minus;(2&minus;0) =
+							<span style="color: var(--gold)">&minus;2</span>
+							&nbsp;&nbsp; D<sub>22</sub> = +|1,3;1,1| =
+							+(1&minus;3) =
+							<span style="color: var(--gold)">&minus;2</span>
+							&nbsp;&nbsp; D<sub>23</sub> = &minus;|1,2;1,0| =
+							&minus;(0&minus;2) =
+							<span style="color: var(--gold)">2</span><br />
+							D<sub>31</sub> = +|2,3;1,2| = +(4&minus;3) =
+							<span style="color: var(--gold)">1</span>
+							&nbsp;&nbsp; D<sub>32</sub> = &minus;|1,3;0,2| =
+							&minus;(2&minus;0) =
+							<span style="color: var(--gold)">&minus;2</span>
+							&nbsp;&nbsp; D<sub>33</sub> = +|1,2;0,1| =
+							+(1&minus;0) =
+							<span style="color: var(--gold)">1</span>
+						</span>
+
+						<div class="hc" style="margin-top: 0.7rem">
+							// Macierz do&#322;&#261;czona A<sup>D</sup> =
+							transponowana macierz dope&#322;nie&#324;:
+						</div>
+						<span class="hm">
+							A<sup>D</sup> =
+							[[D<sub>11</sub>,D<sub>21</sub>,D<sub>31</sub>],[D<sub>12</sub>,D<sub>22</sub>,D<sub>32</sub>],[D<sub>13</sub>,D<sub>23</sub>,D<sub>33</sub>]]<br />
+							=
+							[[1,&minus;2,1],[2,&minus;2,&minus;2],[&minus;1,2,1]]
+						</span>
+
+						<div class="hc" style="margin-top: 0.7rem">
+							// A&#8315;&#185; = (1/det) &middot; A<sup>D</sup> =
+							(1/2) &middot; A<sup>D</sup>:
+						</div>
+						<span class="hm">
+							A&#8315;&#185; = [[1/2, &minus;1, 1/2],[1, &minus;1,
+							&minus;1],[&minus;1/2, 1, 1/2]]<br />
+							= [[0.5, &minus;1, 0.5],[1, &minus;1,
+							&minus;1],[&minus;0.5, 1, 0.5]]
+						</span>
+						<div style="color: var(--dim); margin-top: 0.5rem">
+							// Element [2,3] to
+							<span style="color: var(--gold)">?</span> (wiersz 2,
+							kolumna 3)
+						</div>
+					</div>
+
+					<!-- Przycisk -->
+					<button
+						class="verify-btn"
+						id="verify-btn"
+						onclick="checkAnswer()"
+					>
+						AUTORYZUJ MACIERZ ODWROTN&#260; &#8594;
+					</button>
+
+					<div class="feedback" id="feedback"></div>
+
+					<!-- UNLOCK -->
+					<div class="unlock-panel" id="unlock-panel">
+						<div class="unlock-icon">&#128275;</div>
+						<div class="unlock-label">
+							// fragment klucza :: modu&#322; 03 ::
+						</div>
+						<div class="unlock-code">PHI&ndash;4</div>
+
+						<div class="unlock-frags">
+							<div class="uf done">DELTA&ndash;2</div>
+							<div class="uf done">SIGMA&ndash;7</div>
+							<div class="uf done">OMEGA&ndash;3</div>
+							<div class="uf just">PHI&ndash;4 &#10003;</div>
+							<div class="uf">??? &#128274;</div>
+							<div
+								class="uf"
+								style="
+									border-color: rgba(255, 209, 102, 0.12);
+									color: rgba(255, 209, 102, 0.3);
+								"
+							>
+								KLUCZ
+							</div>
+						</div>
+
+						<div class="unlock-next">
+							<span class="arrow">&#9654;</span> Cztery fragmenty
+							odczytane &mdash; jeden krok do ko&#324;ca.<br />
+							<span class="arrow">&#9654;</span> Znajd&#378;
+							ostatni kod QR przy
+							<span class="loc"
+								>drzwiach serwerowni, poziom &minus;1</span
+							>.<br />
+							<span class="arrow">&#9654;</span> Ostatni
+							modu&#322;:
+							<span class="loc"
+								>klucz finalny &mdash; rekonstrukcja has&#322;a
+								g&#322;&oacute;wnego</span
+							>.
+						</div>
+					</div>
+				</div>
+				<!-- /puzzle-wrap -->
+
+				<!-- ── WYJA&#346;NIENIE ── -->
+				<div class="explainer" id="explainer">
+					<div class="section-label" style="margin-top: 2.5rem">
+						// baza.wiedzy &mdash; odblokowano
+					</div>
+					<h3
+						style="
+							font-family: var(--mono);
+							font-size: clamp(1.1rem, 3vw, 1.6rem);
+							color: #fff;
+							margin-bottom: 1.2rem;
+							line-height: 1.3;
+						"
+					>
+						Macierz odwrotna &mdash;
+						<span style="color: var(--violet)"
+							>pe&#322;ne rozwi&#261;zanie</span
+						>
+					</h3>
+
+					<div class="exp-block cyan-l">
+						<div class="exp-tag tc">
+							// PRZYPOMNIENIE &mdash; WZ&Oacute;R
+						</div>
+						<p>
+							A&#8315;&#185; = (1/det(A)) &middot; A<sup>D</sup>,
+							gdzie A<sup>D</sup> = transponowana macierz
+							dope&#322;nie&#324; algebraicznych.
+						</p>
+						<div class="formula-box">
+							A&#8315;&#185; &nbsp;=&nbsp;
+							<span style="color: var(--gold)">1 / det(A)</span>
+							&nbsp;&middot;&nbsp;
+							<span style="color: var(--cyan)"
+								>[D<sub>ij</sub>]<sup>T</sup></span
+							>
+						</div>
+					</div>
+
+					<div class="exp-block violet-l">
+						<div class="exp-tag tv">
+							// KIEDY ISTNIEJE MACIERZ ODWROTNA?
+						</div>
+						<p>
+							Macierz A stopnia n ma macierz odwrotn&#261; wtedy i
+							tylko wtedy, gdy
+							<strong style="color: var(--gold)"
+								>det(A) &ne; 0</strong
+							>. Tak&#261; macierz nazywamy
+							<strong style="color: #fff"
+								>nieosobliw&#261;</strong
+							>
+							(lub odwracaln&#261;). Je&#347;li det(A) = 0,
+							macierz jest
+							<strong style="color: var(--red)">osobliwa</strong>
+							i nie ma macierzy odwrotnej.
+						</p>
+					</div>
+
+					<div
+						style="
+							font-family: var(--mono);
+							font-size: 0.6rem;
+							letter-spacing: 0.28em;
+							color: var(--gold);
+							margin-bottom: 0.85rem;
+							text-transform: uppercase;
+						"
+					>
+						// Nasze zadanie &mdash; pe&#322;ne obliczenia
+					</div>
+
+					<div class="exp-block green-l">
+						<div class="exp-tag tg">
+							// A = [[1,2,3],[0,1,2],[1,0,1]] &mdash; krok po
+							kroku
+						</div>
+						<div
+							style="
+								font-family: var(--mono);
+								font-size: 0.82rem;
+								line-height: 2;
+								color: var(--text);
+							"
+						>
+							<strong style="color: #fff">det(A) = 2</strong>
+							<span style="color: var(--dim)">
+								(rozwini&#281;cie wzd&#322;u&#380; kol.1:
+								1&middot;1 + 1&middot;1 = 2)</span
+							><br />
+
+							<strong style="color: #fff"
+								>Macierz dope&#322;nie&#324;
+								[D<sub>ij</sub>]:</strong
+							><br />
+							<span style="color: var(--dim)">
+								[[1, 2, &minus;1],<br />
+								&nbsp;[&minus;2, &minus;2, 2],<br />
+								&nbsp;[1, &minus;2, 1]] </span
+							><br />
+
+							<strong style="color: #fff"
+								>Adjunkt A<sup>D</sup> =
+								[D<sub>ij</sub>]<sup>T</sup>:</strong
+							><br />
+							<span style="color: var(--dim)">
+								[[1, &minus;2, 1],<br />
+								&nbsp;[2, &minus;2, &minus;2],<br />
+								&nbsp;[&minus;1, 2, 1]] </span
+							><br />
+
+							<strong style="color: #fff"
+								>A&#8315;&#185; = (1/2) &middot;
+								A<sup>D</sup>:</strong
+							><br />
+							<span style="color: var(--dim)">
+								[[0.5, &minus;1, 0.5],<br />
+								&nbsp;[1, &minus;1,
+								<strong style="color: var(--green)">
+									&minus;1</strong
+								>],<br />
+								&nbsp;[&minus;0.5, 1, 0.5]] </span
+							><br />
+
+							<strong style="color: var(--cyan)"
+								>Element [2,3] = &minus;1 &#10003;</strong
+							><br /><br />
+							<span style="color: var(--dim); font-size: 0.78rem">
+								Sprawdzenie: A &middot; A&#8315;&#185; = I
+								&mdash; mo&#380;na zweryfikowa&#263;
+								mno&#380;&#261;c macierze &#10003;
+							</span>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="divider"></div>
+
+			<!-- ── FRAGMENTY ── -->
+			<section
+				class="section"
+				style="
+					text-align: center;
+					padding-bottom: clamp(3rem, 6vw, 5rem);
+				"
+			>
+				<div class="section-label">
+					// klucz.g&#322;&oacute;wny &mdash; rekonstrukcja
+				</div>
+				<h2 class="section-title">Zebrane <span>fragmenty</span></h2>
+				<p
+					class="prose"
+					style="
+						text-align: center;
+						margin: 0 auto 0.5rem;
+						max-width: 540px;
+					"
+				>
+					Ka&#380;dy poprawnie rozwi&#261;zany modu&#322;
+					ods&#322;ania kolejny fragment klucza. Zbierz wszystkie
+					pi&#281;&#263;, by odblokowa&#263; MATRIX-7.
+				</p>
+
+				<div class="frags-row">
+					<div class="frag-chip collected">DELTA&ndash;2</div>
+					<div class="frag-chip plus">+</div>
+					<div class="frag-chip collected">SIGMA&ndash;7</div>
+					<div class="frag-chip plus">+</div>
+					<div class="frag-chip done3">OMEGA&ndash;3</div>
+					<div class="frag-chip plus">+</div>
+					<div class="frag-chip" id="frag4-chip">??? &#128274;</div>
+					<div class="frag-chip plus">+</div>
+					<div class="frag-chip">??? &#128274;</div>
+				</div>
+			</section>
+
+			<footer>
+				<p>
+					MATRIX-7 RECOVERY PROTOCOL //
+					<span
+						>MODU&#321; 03 &mdash; MACIERZ ODWROTNA 3&times;3</span
+					>
+					// SESJA AKTYWNA
+				</p>
+			</footer>
+		</div>
+		<!-- /layer -->
+
+		<script>
+			/* ── MATRIX RAIN ── */
+			(function () {
+				const cv = document.getElementById("matrix-canvas");
+				const cx = cv.getContext("2d");
+				const ch =
+					"A\u207b\u00b9det|[\u0394]T\u00b7/012\u221234\u221251adj";
+				const sz = 13;
+				let cols, drops;
+				function resize() {
+					cv.width = window.innerWidth;
+					cv.height = window.innerHeight;
+					cols = Math.floor(cv.width / sz);
+					drops = drops ? drops.slice(0, cols) : [];
+					while (drops.length < cols) drops.push(Math.random() * -60);
+				}
+				resize();
+				window.addEventListener("resize", resize);
+				function draw() {
+					cx.fillStyle = "rgba(7,11,20,0.07)";
+					cx.fillRect(0, 0, cv.width, cv.height);
+					cx.font = sz + "px Share Tech Mono,monospace";
+					for (let i = 0; i < cols; i++) {
+						const c = ch[Math.floor(Math.random() * ch.length)];
+						const g = Math.random();
+						if (g > 0.9) cx.fillStyle = "#7B2FFF";
+						else if (g > 0.76) cx.fillStyle = "#00D4FF";
+						else cx.fillStyle = "#1A2A40";
+						cx.fillText(c, i * sz, drops[i] * sz);
+						if (drops[i] * sz > cv.height && Math.random() > 0.978)
+							drops[i] = 0;
+						drops[i] += 0.35;
+					}
+				}
+				setInterval(draw, 50);
+			})();
+
+			/* ── TOGGLES ── */
+			function toggleTheory() {
+				const b = document.getElementById("theory-box");
+				const a = document.getElementById("th-arr");
+				b.classList.toggle("visible");
+				a.textContent = b.classList.contains("visible")
+					? "\u25BC"
+					: "\u25BA";
+			}
+			let hintShown = false;
+			function toggleHint() {
+				hintShown = !hintShown;
+				document
+					.getElementById("hint-reveal")
+					.classList.toggle("show", hintShown);
+				document.getElementById("h-arr").textContent = hintShown
+					? "\u25BC"
+					: "\u25BA";
+			}
+			function onEnter(e) {
+				if (e.key === "Enter") checkAnswer();
+			}
+
+			/* ── ANSWER CHECK ──
+  A = [[1,2,3],[0,1,2],[1,0,1]]
+  det(A) = 2
+  A⁻¹ = [[0.5,-1,0.5],[1,-1,-1],[-0.5,1,0.5]]
+*/
+			const CORRECT = {
+				m11: 0.5,
+				m12: -1,
+				m13: 0.5,
+				m21: 1,
+				m22: -1,
+				m23: -1,
+				m31: -0.5,
+				m32: 1,
+				m33: 0.5,
+			};
+			const IDS = [
+				"m11",
+				"m12",
+				"m13",
+				"m21",
+				"m22",
+				"m23",
+				"m31",
+				"m32",
+				"m33",
+			];
+			let attempts = 0;
+
+			function checkAnswer() {
+				const vals = {};
+				let allFilled = true;
+				IDS.forEach((id) => {
+					const raw = document.getElementById(id).value.trim();
+					if (raw === "") allFilled = false;
+					vals[id] = parseFloat(raw);
+				});
+
+				const fb = document.getElementById("feedback");
+				fb.className = "feedback";
+
+				if (!allFilled) {
+					fb.textContent =
+						"// B\u0141\u0104D: Wype\u0142nij wszystkie 9 p\u00f3l macierzy.";
+					fb.classList.add("err");
+					return;
+				}
+
+				attempts++;
+				const ok = IDS.every(
+					(id) => Math.abs(vals[id] - CORRECT[id]) < 0.001,
+				);
+
+				if (ok) {
+					IDS.forEach((id) => {
+						const el = document.getElementById(id);
+						el.classList.remove("wrong");
+						el.classList.add("correct");
+						el.disabled = true;
+					});
+					fb.textContent =
+						"// WERYFIKACJA POZYTYWNA :: A\u207b\u00b9 POPRAWNA :: A\u00b7A\u207b\u00b9=I :: FRAGMENT ODS\u0141ONI\u0118TY // pr\u00f3ba " +
+						attempts;
+					fb.classList.add("ok");
+					document.getElementById("verify-btn").disabled = true;
+					document.getElementById("prog-fill").style.width = "80%";
+					document.getElementById("prog-label").textContent = "80%";
+					const chip = document.getElementById("frag4-chip");
+					chip.textContent = "PHI\u20134 \u2713";
+					chip.classList.add("unlocked");
+					const ul = document.getElementById("unlock-panel");
+					ul.classList.add("show");
+					document.getElementById("explainer").classList.add("show");
+					setTimeout(
+						() =>
+							ul.scrollIntoView({
+								behavior: "smooth",
+								block: "center",
+							}),
+						150,
+					);
+					setTimeout(
+						() =>
+							document
+								.getElementById("explainer")
+								.scrollIntoView({
+									behavior: "smooth",
+									block: "start",
+								}),
+						1900,
+					);
+				} else {
+					// Oznacz pola: zielone = poprawne, czerwone = błędne
+					IDS.forEach((id) => {
+						const el = document.getElementById(id);
+						el.classList.remove("correct", "wrong");
+						if (
+							!isNaN(vals[id]) &&
+							Math.abs(vals[id] - CORRECT[id]) < 0.001
+						)
+							el.classList.add("correct");
+						else el.classList.add("wrong");
+					});
+					const msgs = [
+						"// ODM\u00d3WA DOST\u0118PU :: Macierz niepoprawna. Sprawd\u017a obliczenie dope\u0142nie\u0144 algebraicznych.",
+						"// ALERT :: Pr\u00f3ba " +
+							attempts +
+							". Wskaz\u00f3wka: det(A)=2. Pami\u0119taj o transponowaniu macierzy dope\u0142nie\u0144.",
+						"// B\u0141\u0104D KRYTYCZNY :: " +
+							attempts +
+							" nieudane pr\u00f3by. Czerwone pola wymagaj\u0105 korekty. Skorzystaj ze wskaz\u00f3wki.",
+					];
+					fb.textContent =
+						msgs[Math.min(attempts - 1, msgs.length - 1)];
+					fb.classList.add("err");
+				}
+			}
+		</script>
+	</body>
+</html>
