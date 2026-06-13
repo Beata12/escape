@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>MATRIX-7 :: Wprowad&#378; Klucz G&#322;&oacute;wny</title>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			:root {
+				--bg: #070b14;
+				--cyan: #00d4ff;
+				--violet: #7b2fff;
+				--red: #ff3366;
+				--gold: #ffd166;
+				--green: #4ade80;
+				--text: #c8d8ee;
+				--dim: #5a7090;
+				--mono: "Share Tech Mono", monospace;
+			}
+
+			html,
+			body {
+				height: 100%;
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--mono);
+				overflow-x: hidden;
+			}
+
+			/* ── CANVAS ── */
+			#bg-canvas {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				z-index: 0;
+				pointer-events: none;
+				opacity: 0.15;
+				transition: opacity 1s ease;
+			}
+
+			#bg-canvas.success-bg {
+				opacity: 0.35;
+			}
+
+			/* ── CONFETTI CANVAS ── */
+			#confetti-canvas {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				z-index: 50;
+				pointer-events: none;
+				opacity: 0;
+				transition: opacity 0.5s ease;
+			}
+
+			#confetti-canvas.show {
+				opacity: 1;
+			}
+
+			/* ── MAIN LAYOUT ── */
+			.page {
+				position: relative;
+				z-index: 1;
+				min-height: 100vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				padding: 2rem 1.5rem;
+				gap: 0;
+			}
+
+			/* ── STATUS BAR ── */
+			.statusbar {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				z-index: 100;
+				background: rgba(7, 11, 20, 0.95);
+				backdrop-filter: blur(12px);
+				border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+				padding: 0.55rem clamp(1rem, 4vw, 3rem);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+			}
+
+			.sb-left {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				font-size: 0.65rem;
+				color: var(--dim);
+			}
+
+			.sb-left strong {
+				color: #fff;
+			}
+			.sb-left .sep {
+				color: rgba(255, 255, 255, 0.08);
+			}
+
+			.blink-dot {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: var(--red);
+				animation: blink 1s ease-in-out infinite;
+				transition: background 0.5s;
+			}
+
+			.blink-dot.ok {
+				background: var(--green);
+				animation: none;
+			}
+
+			@keyframes blink {
+				0%,
+				100% {
+					opacity: 1;
+				}
+				50% {
+					opacity: 0.15;
+				}
+			}
+
+			.prog-wrap {
+				display: flex;
+				align-items: center;
+				gap: 0.65rem;
+				font-size: 0.62rem;
+				color: var(--dim);
+			}
+
+			.prog-track {
+				width: 100px;
+				height: 3px;
+				background: rgba(255, 255, 255, 0.05);
+				border-radius: 99px;
+				overflow: hidden;
+			}
+
+			.prog-fill {
+				height: 100%;
+				background: linear-gradient(90deg, var(--cyan), var(--gold));
+				border-radius: 99px;
+				width: 95%;
+				transition: width 2s ease;
+			}
+
+			/* ── INTRO SECTION ── */
+			.intro {
+				text-align: center;
+				margin-top: 5rem;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 1rem;
+				padding-bottom: 2rem;
+			}
+
+			.sys-label {
+				font-size: 0.62rem;
+				letter-spacing: 0.35em;
+				color: var(--dim);
+				text-transform: uppercase;
+			}
+
+			.main-title {
+				font-size: clamp(2rem, 8vw, 5rem);
+				color: #fff;
+				line-height: 1;
+				animation: glitch-idle 6s infinite;
+			}
+
+			.main-title .c {
+				color: var(--cyan);
+				text-shadow: 0 0 30px var(--cyan);
+			}
+			.main-title .v {
+				color: var(--violet);
+				text-shadow: 0 0 30px var(--violet);
+			}
+
+			@keyframes glitch-idle {
+				0%,
+				88%,
+				100% {
+					transform: none;
+					filter: none;
+				}
+				90% {
+					transform: translateX(-2px);
+					filter: hue-rotate(20deg);
+				}
+				92% {
+					transform: translateX(2px);
+					filter: hue-rotate(-20deg);
+				}
+				94% {
+					transform: none;
+				}
+			}
+
+			.sub-text {
+				font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+				color: var(--dim);
+				line-height: 1.75;
+				max-width: 440px;
+			}
+
+			.sub-text .p::before {
+				content: "// ";
+				color: var(--cyan);
+			}
+
+			/* ── COLLECTED FRAGMENTS ── */
+			.fragments {
+				display: flex;
+				gap: 0.45rem;
+				flex-wrap: wrap;
+				justify-content: center;
+				margin-top: 0.5rem;
+			}
+
+			.frag {
+				font-size: 0.72rem;
+				padding: 0.3em 0.7em;
+				border-radius: 3px;
+				background: rgba(0, 212, 255, 0.07);
+				border: 1px solid rgba(0, 212, 255, 0.28);
+				color: var(--cyan);
+			}
+
+			/* ── CODE INPUT PANEL ── */
+			.code-panel {
+				width: 100%;
+				max-width: 540px;
+				background: rgba(7, 11, 20, 0.97);
+				border: 1px solid rgba(0, 212, 255, 0.2);
+				border-radius: 10px;
+				padding: clamp(1.5rem, 4vw, 2.5rem);
+				margin-top: 1rem;
+				box-shadow: 0 0 60px rgba(0, 212, 255, 0.06);
+				position: relative;
+				overflow: hidden;
+				transition:
+					border-color 0.5s,
+					box-shadow 0.5s;
+			}
+
+			.code-panel::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: -200%;
+				right: -200%;
+				height: 2px;
+				background: linear-gradient(
+					90deg,
+					transparent 25%,
+					var(--cyan) 50%,
+					transparent 75%
+				);
+				animation: scanline 3.5s linear infinite;
+			}
+
+			@keyframes scanline {
+				from {
+					left: -200%;
+				}
+				to {
+					left: 200%;
+				}
+			}
+
+			.code-panel.success-panel {
+				border-color: rgba(74, 222, 128, 0.5);
+				box-shadow: 0 0 80px rgba(74, 222, 128, 0.15);
+			}
+
+			.code-panel.error-panel {
+				border-color: rgba(255, 51, 102, 0.5);
+				animation: panel-shake 0.4s ease;
+			}
+
+			@keyframes panel-shake {
+				0%,
+				100% {
+					transform: translateX(0);
+				}
+				20% {
+					transform: translateX(-8px);
+				}
+				40% {
+					transform: translateX(8px);
+				}
+				60% {
+					transform: translateX(-5px);
+				}
+				80% {
+					transform: translateX(5px);
+				}
+			}
+
+			.t-header {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+				padding-bottom: 0.85rem;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+				margin-bottom: 1.4rem;
+			}
+
+			.tdot {
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+			}
+			.tdot.r {
+				background: var(--red);
+			}
+			.tdot.y {
+				background: var(--gold);
+			}
+			.tdot.g {
+				background: var(--green);
+			}
+
+			.t-title {
+				font-size: 0.62rem;
+				color: var(--dim);
+				margin-left: 0.35rem;
+			}
+
+			.prompt-line {
+				font-size: 0.78rem;
+				color: var(--green);
+				line-height: 1.75;
+				margin-bottom: 1.4rem;
+			}
+
+			.prompt-line .p::before {
+				content: "> ";
+				color: var(--cyan);
+			}
+
+			/* ── DIGIT INPUTS ── */
+			.digits-row {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: clamp(0.5rem, 2vw, 1rem);
+				margin-bottom: 1.5rem;
+				flex-wrap: wrap;
+			}
+
+			.digit-wrap {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.4rem;
+			}
+
+			.digit-input {
+				width: clamp(56px, 12vw, 72px);
+				height: clamp(56px, 12vw, 72px);
+				background: rgba(0, 0, 0, 0.55);
+				border: 2px solid rgba(0, 212, 255, 0.2);
+				border-radius: 8px;
+				text-align: center;
+				font-family: var(--mono);
+				font-size: clamp(1.4rem, 4vw, 2rem);
+				color: var(--cyan);
+				font-weight: 700;
+				outline: none;
+				transition:
+					border-color 0.2s,
+					box-shadow 0.2s,
+					transform 0.15s;
+				-moz-appearance: textfield;
+				caret-color: var(--cyan);
+			}
+
+			.digit-input::-webkit-outer-spin-button,
+			.digit-input::-webkit-inner-spin-button {
+				-webkit-appearance: none;
+			}
+
+			.digit-input:focus {
+				border-color: var(--cyan);
+				box-shadow:
+					0 0 0 3px rgba(0, 212, 255, 0.15),
+					0 0 20px rgba(0, 212, 255, 0.2);
+				transform: translateY(-2px);
+				background: rgba(0, 20, 35, 0.8);
+			}
+
+			.digit-input.correct {
+				border-color: var(--green);
+				color: var(--green);
+				box-shadow:
+					0 0 0 3px rgba(74, 222, 128, 0.15),
+					0 0 20px rgba(74, 222, 128, 0.25);
+				animation: pop 0.3s ease;
+			}
+
+			.digit-input.wrong {
+				border-color: var(--red);
+				color: var(--red);
+				box-shadow: 0 0 0 3px rgba(255, 51, 102, 0.15);
+			}
+
+			@keyframes pop {
+				0% {
+					transform: scale(1);
+				}
+				50% {
+					transform: scale(1.15);
+				}
+				100% {
+					transform: scale(1);
+				}
+			}
+
+			.digit-sep {
+				font-size: clamp(1.2rem, 3vw, 1.8rem);
+				color: var(--dim);
+				margin-top: 0.3rem;
+				align-self: center;
+				margin-bottom: 1.4rem; /* align with inputs */
+			}
+
+			.digit-label {
+				font-size: 0.55rem;
+				letter-spacing: 0.15em;
+				color: var(--dim);
+			}
+
+			/* ── VERIFY BTN ── */
+			.verify-btn {
+				width: 100%;
+				background: linear-gradient(135deg, var(--cyan), var(--violet));
+				border: none;
+				border-radius: 6px;
+				padding: 1em 2em;
+				font-family: var(--mono);
+				font-size: 0.88rem;
+				letter-spacing: 0.2em;
+				color: #fff;
+				font-weight: 700;
+				cursor: pointer;
+				text-transform: uppercase;
+				transition:
+					transform 0.15s,
+					box-shadow 0.2s,
+					opacity 0.3s;
+				box-shadow: 0 4px 24px rgba(0, 212, 255, 0.2);
+			}
+
+			.verify-btn:hover:not(:disabled) {
+				transform: translateY(-2px);
+				box-shadow: 0 8px 32px rgba(0, 212, 255, 0.35);
+			}
+
+			.verify-btn:disabled {
+				opacity: 0.4;
+				cursor: default;
+				transform: none;
+			}
+
+			/* ── FEEDBACK ── */
+			.feedback {
+				margin-top: 1rem;
+				font-size: 0.78rem;
+				padding: 0.7em 1em;
+				border-radius: 4px;
+				display: none;
+				text-align: center;
+				animation: fadein 0.3s ease;
+			}
+
+			@keyframes fadein {
+				from {
+					opacity: 0;
+					transform: translateY(4px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			.feedback.err {
+				display: block;
+				background: rgba(255, 51, 102, 0.07);
+				border: 1px solid rgba(255, 51, 102, 0.3);
+				color: var(--red);
+			}
+
+			/* ── DECODING SEQUENCE ── */
+			.decoding {
+				display: none;
+				text-align: center;
+				margin-top: 1.2rem;
+				animation: fadein 0.4s ease;
+			}
+
+			.decoding.show {
+				display: block;
+			}
+
+			.decode-line {
+				font-size: 0.75rem;
+				color: var(--cyan);
+				line-height: 2;
+				opacity: 0;
+				transform: translateX(-10px);
+				transition:
+					opacity 0.4s ease,
+					transform 0.4s ease;
+			}
+
+			.decode-line.visible {
+				opacity: 1;
+				transform: translateX(0);
+			}
+			.decode-line.gold {
+				color: var(--gold);
+			}
+			.decode-line.green {
+				color: var(--green);
+				font-size: 0.85rem;
+			}
+
+			/* ── SUCCESS SCREEN ── */
+			.success-screen {
+				position: fixed;
+				inset: 0;
+				z-index: 200;
+				background: var(--bg);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				padding: 2rem;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 0.8s ease;
+			}
+
+			.success-screen.show {
+				opacity: 1;
+				pointer-events: all;
+			}
+
+			.success-icon {
+				font-size: clamp(3rem, 10vw, 5rem);
+				margin-bottom: 1.5rem;
+				animation: float 3s ease-in-out infinite;
+			}
+
+			@keyframes float {
+				0%,
+				100% {
+					transform: translateY(0);
+				}
+				50% {
+					transform: translateY(-12px);
+				}
+			}
+
+			.success-badge {
+				font-size: 0.65rem;
+				letter-spacing: 0.4em;
+				color: var(--green);
+				text-transform: uppercase;
+				border: 1px solid rgba(74, 222, 128, 0.4);
+				padding: 0.35em 1.2em;
+				border-radius: 2px;
+				margin-bottom: 1.5rem;
+				box-shadow: 0 0 20px rgba(74, 222, 128, 0.2);
+				animation: pulse-green 2s ease-in-out infinite;
+			}
+
+			@keyframes pulse-green {
+				0%,
+				100% {
+					box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+				}
+				50% {
+					box-shadow: 0 0 30px rgba(74, 222, 128, 0.5);
+				}
+			}
+
+			.success-title {
+				font-size: clamp(2.2rem, 8vw, 5.5rem);
+				line-height: 1.05;
+				color: #fff;
+				margin-bottom: 1rem;
+				animation: title-glow 3s ease-in-out infinite;
+			}
+
+			@keyframes title-glow {
+				0%,
+				100% {
+					text-shadow: 0 0 30px rgba(74, 222, 128, 0.3);
+				}
+				50% {
+					text-shadow:
+						0 0 60px rgba(74, 222, 128, 0.6),
+						0 0 100px rgba(74, 222, 128, 0.2);
+				}
+			}
+
+			.success-title .g {
+				color: var(--green);
+			}
+			.success-title .c {
+				color: var(--cyan);
+			}
+
+			.success-msgs {
+				display: flex;
+				flex-direction: column;
+				gap: 0.6rem;
+				margin: 1.5rem 0;
+				max-width: 500px;
+			}
+
+			.success-msg {
+				font-size: clamp(0.82rem, 2vw, 1rem);
+				color: var(--text);
+				line-height: 1.7;
+				opacity: 0;
+				transform: translateY(8px);
+				transition:
+					opacity 0.5s ease,
+					transform 0.5s ease;
+			}
+
+			.success-msg.visible {
+				opacity: 1;
+				transform: translateY(0);
+			}
+			.success-msg .star {
+				color: var(--gold);
+			}
+			.success-msg strong {
+				color: #fff;
+			}
+
+			/* Scan line na success screen */
+			.success-screen::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: repeating-linear-gradient(
+					0deg,
+					transparent,
+					transparent 3px,
+					rgba(0, 212, 255, 0.015) 3px,
+					rgba(0, 212, 255, 0.015) 4px
+				);
+				pointer-events: none;
+			}
+
+			/* Key display */
+			.key-display {
+				display: flex;
+				gap: 0.5rem;
+				flex-wrap: wrap;
+				justify-content: center;
+				margin-top: 1.2rem;
+			}
+
+			.key-part {
+				font-size: clamp(1rem, 3vw, 1.4rem);
+				padding: 0.4em 0.8em;
+				border-radius: 5px;
+				font-weight: 700;
+				opacity: 0;
+				transform: scale(0.7);
+				transition:
+					opacity 0.4s ease,
+					transform 0.4s ease;
+			}
+
+			.key-part.visible {
+				opacity: 1;
+				transform: scale(1);
+			}
+
+			.key-part:nth-child(1) {
+				background: rgba(0, 212, 255, 0.12);
+				border: 1px solid rgba(0, 212, 255, 0.4);
+				color: var(--cyan);
+			}
+			.key-part:nth-child(2) {
+				background: rgba(123, 47, 255, 0.12);
+				border: 1px solid rgba(123, 47, 255, 0.4);
+				color: var(--violet);
+			}
+			.key-part:nth-child(3) {
+				background: rgba(74, 222, 128, 0.1);
+				border: 1px solid rgba(74, 222, 128, 0.35);
+				color: var(--green);
+			}
+			.key-part:nth-child(4) {
+				background: rgba(0, 212, 255, 0.1);
+				border: 1px solid rgba(0, 212, 255, 0.35);
+				color: var(--cyan);
+			}
+			.key-part:nth-child(5) {
+				background: rgba(255, 209, 102, 0.1);
+				border: 1px solid rgba(255, 209, 102, 0.4);
+				color: var(--gold);
+			}
+
+			.key-sep {
+				color: var(--dim);
+				display: flex;
+				align-items: center;
+				font-size: 1.2rem;
+			}
+
+			footer {
+				text-align: center;
+				padding: 2rem 1.5rem;
+				font-size: 0.6rem;
+				color: var(--dim);
+				letter-spacing: 0.15em;
+				border-top: 1px solid rgba(255, 255, 255, 0.03);
+				width: 100%;
+			}
+
+			footer span {
+				color: var(--cyan);
+			}
+		</style>
+	</head>
+	<body>
+		<canvas id="bg-canvas"></canvas>
+		<canvas id="confetti-canvas"></canvas>
+
+		<!-- ── SUCCESS SCREEN ── -->
+		<div class="success-screen" id="success-screen">
+			<div class="success-icon">&#127775;</div>
+			<div class="success-badge">
+				&#10003; DOST&#280;P PRZYZNANY :: SYSTEM ODBLOKOWANY
+			</div>
+
+			<h1 class="success-title">
+				MISJA<br />
+				<span class="g">ZAKO&#323;CZONA</span>
+			</h1>
+
+			<div class="success-msgs">
+				<div class="success-msg" id="sm1">
+					<span class="star">&#9733;</span> Uda&#322;o si&#281;!
+					<strong>MATRIX-7 zostaje odblokowany.</strong>
+				</div>
+				<div class="success-msg" id="sm2">
+					<span class="star">&#9733;</span> Baza danych uczelni jest
+					<strong>przywr&oacute;cona</strong>. Misja zako&#324;czona.
+					&#10003;
+				</div>
+				<div class="success-msg" id="sm3">
+					<span class="star">&#9733;</span> Oceny, plany
+					zaj&#281;&#263;, dost&#281;py do system&oacute;w &mdash;
+					wszystko online.
+				</div>
+				<div class="success-msg" id="sm4" style="color: var(--gold)">
+					Uratowa&#322;e&#347; Wydzia&#322; Matematyki. Jeste&#347;
+					legend&#261;.
+				</div>
+			</div>
+
+			<div class="key-display">
+				<div class="key-part" id="kp1">DELTA&ndash;2</div>
+				<div class="key-sep">&#183;</div>
+				<div class="key-part" id="kp2">SIGMA&ndash;7</div>
+				<div class="key-sep">&#183;</div>
+				<div class="key-part" id="kp3">OMEGA&ndash;3</div>
+				<div class="key-sep">&#183;</div>
+				<div class="key-part" id="kp4">PHI&ndash;4</div>
+				<div class="key-sep">&#183;</div>
+				<div class="key-part" id="kp5">LAMBDA&ndash;5</div>
+			</div>
+		</div>
+
+		<!-- ── STATUS BAR ── -->
+		<div class="statusbar">
+			<div class="sb-left">
+				<div class="blink-dot" id="status-dot"></div>
+				<span>MATRIX-7</span>
+				<span class="sep">|</span>
+				<span id="status-text" style="color: var(--red)"
+					>DOST&#280;P ZABLOKOWANY</span
+				>
+			</div>
+			<div class="prog-wrap">
+				<span>POST&#280;P</span>
+				<div class="prog-track">
+					<div
+						class="prog-fill"
+						id="prog-fill"
+						style="width: 95%"
+					></div>
+				</div>
+				<span id="prog-label">95%</span>
+			</div>
+		</div>
+
+		<!-- ── MAIN PAGE ── -->
+		<main class="page">
+			<div class="intro">
+				<div class="sys-label">
+					// matrix-7 :: protok&oacute;&#322; ko&#324;cowy :: klucz
+					deszyfruj&#261;cy
+				</div>
+
+				<h1 class="main-title">
+					<span class="c">KLUCZ</span>&nbsp;<span class="v"
+						>G&#321;&Oacute;WNY</span
+					>
+				</h1>
+
+				<div class="sub-text">
+					<p class="p">Wszystkie fragmenty zebrane.</p>
+					<p class="p">Wprowad&#378; kod odblokowuj&#261;cy.</p>
+					<p class="p">Wszystko w Twoich r&#281;kach.</p>
+				</div>
+
+				<div class="fragments">
+					<div
+						class="frag"
+						style="
+							border-color: rgba(0, 212, 255, 0.45);
+							background: rgba(0, 212, 255, 0.09);
+							color: var(--cyan);
+							box-shadow: 0 0 10px rgba(0, 212, 255, 0.15);
+						"
+					>
+						DELTA&ndash;2
+					</div>
+					<div
+						class="frag"
+						style="
+							border-color: rgba(123, 47, 255, 0.45);
+							background: rgba(123, 47, 255, 0.09);
+							color: var(--violet);
+							box-shadow: 0 0 10px rgba(123, 47, 255, 0.15);
+						"
+					>
+						SIGMA&ndash;7
+					</div>
+					<div
+						class="frag"
+						style="
+							border-color: rgba(74, 222, 128, 0.45);
+							background: rgba(74, 222, 128, 0.09);
+							color: var(--green);
+							box-shadow: 0 0 10px rgba(74, 222, 128, 0.15);
+						"
+					>
+						OMEGA&ndash;3
+					</div>
+					<div
+						class="frag"
+						style="
+							border-color: rgba(0, 212, 255, 0.45);
+							background: rgba(0, 212, 255, 0.09);
+							color: var(--cyan);
+							box-shadow: 0 0 10px rgba(0, 212, 255, 0.15);
+						"
+					>
+						PHI&ndash;4
+					</div>
+					<div
+						class="frag"
+						style="
+							border-color: rgba(255, 209, 102, 0.45);
+							background: rgba(255, 209, 102, 0.09);
+							color: var(--gold);
+							box-shadow: 0 0 10px rgba(255, 209, 102, 0.15);
+						"
+					>
+						LAMBDA&ndash;5
+					</div>
+				</div>
+			</div>
+
+			<!-- ── CODE PANEL ── -->
+			<div class="code-panel" id="code-panel">
+				<div class="t-header">
+					<div class="tdot r"></div>
+					<div class="tdot y"></div>
+					<div class="tdot g"></div>
+					<span class="t-title"
+						>MATRIX-7 :: terminal_decrypt.exe :: OCZEKUJE NA
+						KOD</span
+					>
+				</div>
+
+				<div class="prompt-line">
+					<p class="p">Wykryto kompletny zestaw fragment&oacute;w.</p>
+					<p class="p">
+						Wprowad&#378; 5-cyfrowy kod z&#322;o&#380;ony z
+						odczytanych warto&#347;ci.
+					</p>
+				</div>
+
+				<!-- 5 digit inputs -->
+				<div class="digits-row">
+					<div class="digit-wrap">
+						<input
+							class="digit-input"
+							id="d1"
+							type="text"
+							inputmode="numeric"
+							maxlength="1"
+							autocomplete="off"
+							onkeydown="handleKey(event, 1)"
+							oninput="handleInput(event, 1)"
+						/>
+						<span class="digit-label">DELTA</span>
+					</div>
+
+					<span class="digit-sep">&ndash;</span>
+
+					<div class="digit-wrap">
+						<input
+							class="digit-input"
+							id="d2"
+							type="text"
+							inputmode="numeric"
+							maxlength="1"
+							autocomplete="off"
+							onkeydown="handleKey(event, 2)"
+							oninput="handleInput(event, 2)"
+						/>
+						<span class="digit-label">SIGMA</span>
+					</div>
+
+					<span class="digit-sep">&ndash;</span>
+
+					<div class="digit-wrap">
+						<input
+							class="digit-input"
+							id="d3"
+							type="text"
+							inputmode="numeric"
+							maxlength="1"
+							autocomplete="off"
+							onkeydown="handleKey(event, 3)"
+							oninput="handleInput(event, 3)"
+						/>
+						<span class="digit-label">OMEGA</span>
+					</div>
+
+					<span class="digit-sep">&ndash;</span>
+
+					<div class="digit-wrap">
+						<input
+							class="digit-input"
+							id="d4"
+							type="text"
+							inputmode="numeric"
+							maxlength="1"
+							autocomplete="off"
+							onkeydown="handleKey(event, 4)"
+							oninput="handleInput(event, 4)"
+						/>
+						<span class="digit-label">PHI</span>
+					</div>
+
+					<span class="digit-sep">&ndash;</span>
+
+					<div class="digit-wrap">
+						<input
+							class="digit-input"
+							id="d5"
+							type="text"
+							inputmode="numeric"
+							maxlength="1"
+							autocomplete="off"
+							onkeydown="handleKey(event, 5)"
+							oninput="handleInput(event, 5)"
+						/>
+						<span class="digit-label">LAMBDA</span>
+					</div>
+				</div>
+
+				<!-- Decoding sequence -->
+				<div class="decoding" id="decoding">
+					<div class="decode-line" id="dl1">
+						// Weryfikacja fragmentu DELTA&ndash;2&hellip; &#10003;
+					</div>
+					<div class="decode-line" id="dl2">
+						// Weryfikacja fragmentu SIGMA&ndash;7&hellip; &#10003;
+					</div>
+					<div class="decode-line" id="dl3">
+						// Weryfikacja fragmentu OMEGA&ndash;3&hellip; &#10003;
+					</div>
+					<div class="decode-line gold" id="dl4">
+						// Weryfikacja fragmentu PHI&ndash;4&hellip; &#10003;
+					</div>
+					<div class="decode-line gold" id="dl5">
+						// Weryfikacja fragmentu LAMBDA&ndash;5&hellip; &#10003;
+					</div>
+					<div class="decode-line green" id="dl6">
+						&#9608; KLUCZ ZWERYFIKOWANY :: URUCHAMIAM
+						DESZYFROWANIE&hellip;
+					</div>
+				</div>
+
+				<button
+					class="verify-btn"
+					id="verify-btn"
+					onclick="checkCode()"
+				>
+					ODBLOKUJ MATRIX-7 &#8594;
+				</button>
+
+				<div class="feedback err" id="feedback"></div>
+			</div>
+
+			<footer>
+				<p>
+					MATRIX-7 :: <span>WYDZIA&#321; MATEMATYKI</span> ::
+					PROTOK&Oacute;&#321; AWARYJNY v1.0
+				</p>
+			</footer>
+		</main>
+
+		<script>
+			/* ════════════════════════════════
+   MATRIX RAIN BACKGROUND
+════════════════════════════════ */
+			(function () {
+				const cv = document.getElementById("bg-canvas");
+				const cx = cv.getContext("2d");
+				const ch =
+					"A\u207b\u00b9\u03bb\u03a6\u03a9\u0394det\u00b7|[]01235+\u2212\u2260\u221a\u2211xyz";
+				const sz = 14;
+				let cols,
+					drops,
+					successMode = false;
+
+				function resize() {
+					cv.width = window.innerWidth;
+					cv.height = window.innerHeight;
+					cols = Math.floor(cv.width / sz);
+					drops = drops ? drops.slice(0, cols) : [];
+					while (drops.length < cols) drops.push(Math.random() * -80);
+				}
+				resize();
+				window.addEventListener("resize", resize);
+
+				window.setSuccessMode = function () {
+					successMode = true;
+					cv.classList.add("success-bg");
+				};
+
+				function draw() {
+					cx.fillStyle = successMode
+						? "rgba(7,11,20,0.05)"
+						: "rgba(7,11,20,0.08)";
+					cx.fillRect(0, 0, cv.width, cv.height);
+					cx.font = sz + "px Share Tech Mono,monospace";
+					for (let i = 0; i < cols; i++) {
+						const c = ch[Math.floor(Math.random() * ch.length)];
+						const g = Math.random();
+						if (successMode) {
+							if (g > 0.92) cx.fillStyle = "#4ADE80";
+							else if (g > 0.8) cx.fillStyle = "#00D4FF";
+							else cx.fillStyle = "#0D2015";
+						} else {
+							if (g > 0.9) cx.fillStyle = "#7B2FFF";
+							else if (g > 0.76) cx.fillStyle = "#00D4FF";
+							else cx.fillStyle = "#1A2A40";
+						}
+						cx.fillText(c, i * sz, drops[i] * sz);
+						if (drops[i] * sz > cv.height && Math.random() > 0.975)
+							drops[i] = 0;
+						drops[i] += successMode ? 0.6 : 0.38;
+					}
+				}
+				setInterval(draw, 45);
+			})();
+
+			/* ════════════════════════════════
+   CONFETTI — math symbols
+════════════════════════════════ */
+			(function () {
+				const cv = document.getElementById("confetti-canvas");
+				const cx = cv.getContext("2d");
+				const symbols = [
+					"\u2211",
+					"\u221a",
+					"\u03bb",
+					"\u03a6",
+					"\u03a9",
+					"\u0394",
+					"\u2207",
+					"A\u207b\u00b9",
+					"det",
+					"x",
+					"y",
+					"\u2714",
+					"\u2605",
+					"\u25a0",
+				];
+				let particles = [];
+
+				function resize() {
+					cv.width = window.innerWidth;
+					cv.height = window.innerHeight;
+				}
+				resize();
+				window.addEventListener("resize", resize);
+
+				window.launchConfetti = function () {
+					cv.classList.add("show");
+					for (let i = 0; i < 180; i++) {
+						const colors = [
+							"#00D4FF",
+							"#7B2FFF",
+							"#4ADE80",
+							"#FFD166",
+							"#FF3366",
+							"#fff",
+						];
+						particles.push({
+							x: Math.random() * cv.width,
+							y: Math.random() * cv.height - cv.height,
+							vx: (Math.random() - 0.5) * 3,
+							vy: Math.random() * 4 + 1,
+							sym: symbols[
+								Math.floor(Math.random() * symbols.length)
+							],
+							color: colors[
+								Math.floor(Math.random() * colors.length)
+							],
+							size: Math.random() * 14 + 10,
+							rot: Math.random() * 360,
+							rotV: (Math.random() - 0.5) * 4,
+							alpha: 1,
+						});
+					}
+					animConfetti();
+				};
+
+				function animConfetti() {
+					cx.clearRect(0, 0, cv.width, cv.height);
+					particles = particles.filter((p) => p.alpha > 0.05);
+					if (particles.length === 0) {
+						cv.classList.remove("show");
+						return;
+					}
+					particles.forEach((p) => {
+						p.x += p.vx;
+						p.y += p.vy;
+						p.rot += p.rotV;
+						if (p.y > cv.height) p.alpha -= 0.04;
+						cx.save();
+						cx.globalAlpha = p.alpha;
+						cx.translate(p.x, p.y);
+						cx.rotate((p.rot * Math.PI) / 180);
+						cx.font = `${p.size}px Share Tech Mono,monospace`;
+						cx.fillStyle = p.color;
+						cx.fillText(p.sym, 0, 0);
+						cx.restore();
+					});
+					requestAnimationFrame(animConfetti);
+				}
+			})();
+
+			/* ════════════════════════════════
+   INPUT HANDLING
+════════════════════════════════ */
+			const CODE = ["2", "7", "3", "4", "5"];
+
+			function handleInput(e, n) {
+				const input = document.getElementById("d" + n);
+				const val = input.value.replace(/[^0-9]/g, "");
+				input.value = val.slice(-1);
+				input.classList.remove("correct", "wrong");
+				if (val && n < 5) {
+					document.getElementById("d" + (n + 1)).focus();
+				}
+				// Auto-verify if all filled
+				const all = [1, 2, 3, 4, 5].every(
+					(i) => document.getElementById("d" + i).value !== "",
+				);
+				if (all) setTimeout(checkCode, 200);
+			}
+
+			function handleKey(e, n) {
+				if (e.key === "Backspace") {
+					const input = document.getElementById("d" + n);
+					if (input.value === "" && n > 1) {
+						document.getElementById("d" + (n - 1)).focus();
+					}
+					input.classList.remove("correct", "wrong");
+				}
+				if (e.key === "Enter") checkCode();
+				if (e.key === "ArrowRight" && n < 5)
+					document.getElementById("d" + (n + 1)).focus();
+				if (e.key === "ArrowLeft" && n > 1)
+					document.getElementById("d" + (n - 1)).focus();
+			}
+
+			/* ════════════════════════════════
+   CODE CHECK
+════════════════════════════════ */
+			let attempts = 0;
+
+			function checkCode() {
+				const entered = [1, 2, 3, 4, 5].map((i) =>
+					document.getElementById("d" + i).value.trim(),
+				);
+				const fb = document.getElementById("feedback");
+				fb.className = "feedback";
+
+				if (entered.some((v) => v === "")) {
+					fb.textContent =
+						"// B\u0141\u0104D: Wprowad\u017a wszystkie 5 cyfr kodu.";
+					fb.className = "feedback err";
+					return;
+				}
+
+				attempts++;
+
+				const ok = entered.every((v, i) => v === CODE[i]);
+
+				if (ok) {
+					// Mark all correct
+					[1, 2, 3, 4, 5].forEach((i) => {
+						const el = document.getElementById("d" + i);
+						el.classList.add("correct");
+						el.disabled = true;
+					});
+					document.getElementById("verify-btn").disabled = true;
+
+					// Update statusbar
+					document.getElementById("status-dot").classList.add("ok");
+					document.getElementById("status-text").textContent =
+						"DESZYFROWANIE\u2026";
+					document.getElementById("status-text").style.color =
+						"var(--gold)";
+
+					// Show decoding sequence
+					runDecodeSequence();
+				} else {
+					// Show which are wrong
+					[1, 2, 3, 4, 5].forEach((_, i) => {
+						const el = document.getElementById("d" + (i + 1));
+						el.classList.remove("correct", "wrong");
+						if (entered[i] === CODE[i]) el.classList.add("correct");
+						else {
+							el.classList.add("wrong");
+							el.value = "";
+						}
+					});
+					document
+						.getElementById("code-panel")
+						.classList.add("error-panel");
+					setTimeout(
+						() =>
+							document
+								.getElementById("code-panel")
+								.classList.remove("error-panel"),
+						500,
+					);
+
+					const msgs = [
+						"// B\u0141\u0119DNY KOD :: Czerwone pola wymagaj\u0105 korekty. Spr\u00f3buj ponownie.",
+						"// DOST\u0118P ODM\u00d3WIONY :: Pr\u00f3ba " +
+							attempts +
+							". Zbierz fragmenty i sprawd\u017a cyfry.",
+						"// ALERT :: " +
+							attempts +
+							" nieudane pr\u00f3by :: Cyfry odpowiadaj\u0105 numerom z hase\u0142.",
+					];
+					fb.textContent =
+						msgs[Math.min(attempts - 1, msgs.length - 1)];
+					fb.className = "feedback err";
+
+					// Focus first wrong
+					for (let i = 1; i <= 5; i++) {
+						if (
+							!document
+								.getElementById("d" + i)
+								.classList.contains("correct")
+						) {
+							document.getElementById("d" + i).focus();
+							break;
+						}
+					}
+				}
+			}
+
+			/* ════════════════════════════════
+   DECODING SEQUENCE ANIMATION
+════════════════════════════════ */
+			function runDecodeSequence() {
+				const dec = document.getElementById("decoding");
+				dec.classList.add("show");
+
+				const lines = ["dl1", "dl2", "dl3", "dl4", "dl5", "dl6"];
+				lines.forEach((id, i) => {
+					setTimeout(() => {
+						document.getElementById(id).classList.add("visible");
+					}, i * 380);
+				});
+
+				// After sequence → show success
+				setTimeout(
+					() => {
+						document.getElementById("prog-fill").style.width =
+							"100%";
+						document.getElementById("prog-label").textContent =
+							"100%";
+						document.getElementById("status-text").textContent =
+							"SYSTEM ODBLOKOWANY";
+						document.getElementById("status-text").style.color =
+							"var(--green)";
+						setSuccessMode();
+						launchConfetti();
+						showSuccessScreen();
+					},
+					lines.length * 380 + 600,
+				);
+			}
+
+			function showSuccessScreen() {
+				const ss = document.getElementById("success-screen");
+				ss.classList.add("show");
+
+				// Animate messages
+				["sm1", "sm2", "sm3", "sm4"].forEach((id, i) => {
+					setTimeout(
+						() =>
+							document
+								.getElementById(id)
+								.classList.add("visible"),
+						i * 400 + 300,
+					);
+				});
+
+				// Animate key parts
+				["kp1", "kp2", "kp3", "kp4", "kp5"].forEach((id, i) => {
+					setTimeout(
+						() =>
+							document
+								.getElementById(id)
+								.classList.add("visible"),
+						i * 200 + 1500,
+					);
+				});
+
+				// More confetti bursts
+				setTimeout(launchConfetti, 800);
+				setTimeout(launchConfetti, 1800);
+				setTimeout(launchConfetti, 3000);
+				setTimeout(launchConfetti, 4500);
+			}
+
+			// Focus first input on load
+			window.addEventListener("load", () =>
+				document.getElementById("d1").focus(),
+			);
+		</script>
+	</body>
+</html>
