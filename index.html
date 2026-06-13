@@ -42,7 +42,6 @@
 				min-height: 100vh;
 			}
 
-			/* ── CANVAS BACKGROUND ── */
 			#matrix-canvas {
 				position: fixed;
 				top: 0;
@@ -54,13 +53,11 @@
 				pointer-events: none;
 			}
 
-			/* ── LAYOUT ── */
 			.layer {
 				position: relative;
 				z-index: 1;
 			}
 
-			/* ── HERO ── */
 			.hero {
 				min-height: 100vh;
 				display: flex;
@@ -174,7 +171,6 @@
 				}
 			}
 
-			/* ── SECTIONS ── */
 			section {
 				padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 5vw, 4rem);
 				max-width: 900px;
@@ -210,7 +206,6 @@
 				max-width: 680px;
 			}
 
-			/* ── DIVIDER ── */
 			.divider {
 				height: 1px;
 				background: linear-gradient(
@@ -224,7 +219,6 @@
 				margin: 0 auto;
 			}
 
-			/* ── STORY ── */
 			.story-grid {
 				display: grid;
 				grid-template-columns: 1fr 1fr;
@@ -269,7 +263,6 @@
 			.story-card.c4::before {
 				background: var(--gold);
 			}
-
 			.story-card:hover {
 				border-color: rgba(0, 212, 255, 0.4);
 			}
@@ -278,7 +271,6 @@
 				font-size: 1.6rem;
 				margin-bottom: 0.75rem;
 			}
-
 			.card-title {
 				font-family: var(--mono);
 				font-size: 0.8rem;
@@ -286,14 +278,12 @@
 				color: var(--cyan);
 				margin-bottom: 0.5rem;
 			}
-
 			.card-text {
 				font-size: 0.88rem;
 				line-height: 1.7;
 				color: var(--text-dim);
 			}
 
-			/* ── TIMELINE ── */
 			.timeline {
 				margin-top: 2.5rem;
 				display: flex;
@@ -349,11 +339,9 @@
 			.tl-item:last-child .tl-line {
 				display: none;
 			}
-
 			.tl-content {
 				padding-top: 0.35rem;
 			}
-
 			.tl-title {
 				font-family: var(--mono);
 				font-size: 0.85rem;
@@ -361,14 +349,12 @@
 				letter-spacing: 0.1em;
 				margin-bottom: 0.35rem;
 			}
-
 			.tl-desc {
 				font-size: 0.85rem;
 				color: var(--text-dim);
 				line-height: 1.65;
 			}
 
-			/* ── PUZZLE ── */
 			.puzzle-wrapper {
 				background: rgba(10, 14, 26, 0.95);
 				border: 1px solid rgba(123, 47, 255, 0.4);
@@ -446,7 +432,6 @@
 				margin-bottom: 1.2rem;
 				line-height: 1.6;
 			}
-
 			.puzzle-intro .prompt::before {
 				content: "> ";
 				color: var(--cyan);
@@ -598,7 +583,6 @@
 				border: 1px solid rgba(74, 222, 128, 0.35);
 				color: #4ade80;
 			}
-
 			.feedback.err {
 				display: block;
 				background: rgba(255, 51, 102, 0.1);
@@ -629,7 +613,6 @@
 				text-transform: uppercase;
 				margin-bottom: 0.75rem;
 			}
-
 			.pw-code {
 				font-family: var(--mono);
 				font-size: clamp(1.5rem, 5vw, 2.5rem);
@@ -638,7 +621,6 @@
 				text-shadow: 0 0 30px var(--cyan);
 				font-weight: 700;
 			}
-
 			.pw-next {
 				margin-top: 1rem;
 				font-family: var(--mono);
@@ -646,12 +628,10 @@
 				color: var(--text-dim);
 				line-height: 1.7;
 			}
-
 			.pw-next .arrow {
 				color: var(--gold);
 			}
 
-			/* ── QR SECTION ── */
 			.qr-section {
 				text-align: center;
 			}
@@ -673,12 +653,10 @@
 				filter: grayscale(1);
 				position: relative;
 			}
-
 			.qr-item.active {
 				opacity: 1;
 				filter: none;
 			}
-
 			.qr-item.locked::after {
 				content: "🔒";
 				position: absolute;
@@ -699,13 +677,11 @@
 				justify-content: center;
 				font-size: 2rem;
 			}
-
 			.qr-item.active .qr-box {
 				border-color: var(--cyan);
 				box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
 				animation: pulse-border 2.5s infinite;
 			}
-
 			.qr-label {
 				font-family: var(--mono);
 				font-size: 0.65rem;
@@ -714,7 +690,6 @@
 				text-transform: uppercase;
 			}
 
-			/* ── FOOTER ── */
 			footer {
 				text-align: center;
 				padding: 2.5rem 1.5rem;
@@ -724,17 +699,14 @@
 				letter-spacing: 0.15em;
 				border-top: 1px solid rgba(255, 255, 255, 0.04);
 			}
-
 			footer span {
 				color: var(--cyan);
 			}
 
-			/* ── GLITCH TITLE ANIM ── */
 			.glitch {
 				position: relative;
 				display: inline-block;
 			}
-
 			.glitch::before,
 			.glitch::after {
 				content: attr(data-text);
@@ -744,14 +716,12 @@
 				width: 100%;
 				overflow: hidden;
 			}
-
 			.glitch::before {
 				color: var(--cyan);
 				animation: glitch1 4s infinite;
 				clip-path: polygon(0 20%, 100% 20%, 100% 35%, 0 35%);
 				transform: translateX(-2px);
 			}
-
 			.glitch::after {
 				color: var(--violet);
 				animation: glitch2 4s infinite;
@@ -795,7 +765,6 @@
 				}
 			}
 
-			/* ── RESPONSIVE ── */
 			@media (max-width: 480px) {
 				.answer-row {
 					flex-direction: column;
@@ -810,12 +779,8 @@
 		</style>
 	</head>
 	<body>
-		<!-- Animated background canvas -->
 		<canvas id="matrix-canvas"></canvas>
 
-		<!-- ════════════════════════════════
-     HERO
-════════════════════════════════ -->
 		<div class="layer">
 			<section class="hero">
 				<div class="badge">Escape Room — Wydział Matematyki</div>
@@ -850,9 +815,6 @@
 				</div>
 			</section>
 
-			<!-- ════════════════════════════════
-     FABUŁA
-════════════════════════════════ -->
 			<section id="fabula">
 				<div class="section-label">
 					// log.incident &mdash; 03:47:22
@@ -918,9 +880,6 @@
 
 			<div class="divider"></div>
 
-			<!-- ════════════════════════════════
-     JAK TO DZIAŁA
-════════════════════════════════ -->
 			<section>
 				<div class="section-label">
 					protok&oacute;&#322;.odzyskiwania &mdash; sekwencja
@@ -996,9 +955,6 @@
 
 			<div class="divider"></div>
 
-			<!-- ════════════════════════════════
-     ZAGADKA — POZIOM 0
-════════════════════════════════ -->
 			<section id="zagadka">
 				<div class="section-label">
 					// terminal.zagadka &mdash; poziom 0 / wprowadzenie
@@ -1039,7 +995,6 @@
 						</p>
 					</div>
 
-					<!-- Układ równań -->
 					<div class="math-block">
 						<div
 							style="
@@ -1061,7 +1016,6 @@
 								margin: 0 auto 1rem;
 							"
 						>
-							<!-- Klamra lewa SVG -->
 							<svg
 								width="18"
 								height="100"
@@ -1087,7 +1041,6 @@
 									line-height: 1;
 								"
 							>
-								<!-- x + 2y + z = 2 -->
 								<tr style="height: 2.4em">
 									<td
 										style="
@@ -1183,7 +1136,6 @@
 										2
 									</td>
 								</tr>
-								<!-- 2x + y + 3z = 0 -->
 								<tr style="height: 2.4em">
 									<td
 										style="
@@ -1270,7 +1222,6 @@
 										0
 									</td>
 								</tr>
-								<!-- 3x − y + 5z = −3 -->
 								<tr style="height: 2.4em">
 									<td
 										style="
@@ -1373,93 +1324,98 @@
 						</div>
 					</div>
 
-					<!-- Wskazówka -->
 					<button class="hint-toggle" onclick="toggleHint()">
 						<span id="hint-arrow">&#9654;</span> POKA&#379;
 						WSKAZ&Oacute;WK&#280; KROK PO KROKU
 					</button>
 
+					<!-- WSKAZÓWKA — tylko metodologia, bez gotowych wyliczeń -->
 					<div class="hint-box" id="hint-box">
 						<div style="color: var(--cyan); margin-bottom: 0.6em">
-							// KROK 1 &mdash; Wyznacznik g&#322;&oacute;wny
-							det(D):
-						</div>
-						<div
-							style="color: var(--text-dim); margin-bottom: 0.3em"
-						>
-							Macierz wsp&oacute;&#322;czynnik&oacute;w
-							uk&#322;adu:
+							// KROK 1 &mdash; Wypisz macierz
+							g&#322;&oacute;wn&#261; D:
 						</div>
 						<div
 							style="
-								font-family: var(--mono);
-								color: #fff;
-								background: rgba(0, 0, 0, 0.3);
-								padding: 0.6rem 0.9rem;
-								border-radius: 4px;
-								line-height: 1.9;
-								margin-bottom: 0.5em;
+								color: var(--text-dim);
+								line-height: 1.75;
+								margin-bottom: 0.9em;
 							"
 						>
-							| &nbsp;1 &nbsp;&nbsp;2 &nbsp;&nbsp;1 |<br />
-							| &nbsp;2 &nbsp;&nbsp;1 &nbsp;&nbsp;3 |<br />
-							| &nbsp;3 &nbsp;&minus;1 &nbsp;&nbsp;5 |
-						</div>
-						<div style="color: var(--text-dim)">
-							det(D) = 1&middot;(1&middot;5 &minus;
-							3&middot;(&minus;1)) &minus; 2&middot;(2&middot;5
-							&minus; 3&middot;3) + 1&middot;(2&middot;(&minus;1)
-							&minus; 1&middot;3)
-						</div>
-						<div style="color: var(--gold); margin-bottom: 0.8em">
-							= 1&middot;8 &minus; 2&middot;1 +
-							1&middot;(&minus;5) = 8 &minus; 2 &minus; 5 =
-							<span style="color: var(--cyan)">1</span>
+							Z uk&#322;adu r&oacute;wna&#324; odczytaj
+							wsp&oacute;&#322;czynniki przy x, y, z i
+							u&#322;&oacute;&#380; je w macierz 3&times;3.
+							Ka&#380;dy wiersz to jedno r&oacute;wnanie,
+							ka&#380;da kolumna to jedna niewiadoma.
+							<span style="color: var(--gold)"
+								>Wyraz&oacute;w wolnych (prawa strona) jeszcze
+								nie u&#380;ywasz.</span
+							>
 						</div>
 
 						<div style="color: var(--cyan); margin-bottom: 0.5em">
-							// KROK 2 &mdash; Macierz D<sub>y</sub> (zast&#281;p
-							kolumn&#281; 2 wyrazami wolnymi [2, 0, &minus;3]):
+							// KROK 2 &mdash; Oblicz det(D):
 						</div>
 						<div
 							style="
-								font-family: var(--mono);
-								color: #fff;
-								background: rgba(0, 0, 0, 0.3);
-								padding: 0.6rem 0.9rem;
-								border-radius: 4px;
-								line-height: 1.9;
-								margin-bottom: 0.5em;
+								color: var(--text-dim);
+								line-height: 1.75;
+								margin-bottom: 0.9em;
 							"
 						>
-							| &nbsp;1 &nbsp;&nbsp;2 &nbsp;&nbsp;1 |<br />
-							| &nbsp;2 &nbsp;&nbsp;0 &nbsp;&nbsp;3 |<br />
-							| &nbsp;3 &nbsp;&minus;3 &nbsp;&nbsp;5 |
-						</div>
-						<div style="color: var(--text-dim)">
-							det(D<sub>y</sub>) = 1&middot;(0&middot;5 &minus;
-							3&middot;(&minus;3)) &minus; 2&middot;(2&middot;5
-							&minus; 3&middot;3) + 1&middot;(2&middot;(&minus;3)
-							&minus; 0&middot;3)
-						</div>
-						<div style="color: var(--gold); margin-bottom: 0.8em">
-							= 1&middot;9 &minus; 2&middot;1 +
-							1&middot;(&minus;6) = 9 &minus; 2 &minus; 6 =
-							<span style="color: var(--cyan)">1</span>
+							Rozwi&#324; wyznacznik wzd&#322;u&#380; pierwszego
+							wiersza (lub u&#380;yj regu&#322;y Sarrus dla
+							macierzy 3&times;3). Pami&#281;taj: je&#347;li
+							det(D) = 0 &mdash; uk&#322;ad nie jest Cramera.
+							Je&#347;li det(D) &ne; 0 &mdash; mo&#380;esz
+							kontynuowa&#263;.
 						</div>
 
-						<div style="color: var(--cyan); margin-bottom: 0.4em">
-							// KROK 3 &mdash; Wynik:
+						<div style="color: var(--cyan); margin-bottom: 0.5em">
+							// KROK 3 &mdash; Zbuduj macierz D<sub>y</sub>:
 						</div>
-						<div style="color: var(--text-dim)">
-							y = det(D<sub>y</sub>) / det(D) = 1 / 1 =
-							<span style="color: var(--gold); font-size: 1.1em"
-								>?</span
+						<div
+							style="
+								color: var(--text-dim);
+								line-height: 1.75;
+								margin-bottom: 0.9em;
+							"
+						>
+							Skoro szukasz
+							<strong style="color: #fff">y</strong>, zast&#261;p
+							<strong style="color: #fff"
+								>drug&#261; kolumn&#281;</strong
 							>
+							macierzy D kolumn&#261; wyraz&oacute;w wolnych z
+							prawej strony uk&#322;adu. Pierwsza i trzecia
+							kolumna pozostaj&#261; bez zmian.
+						</div>
+
+						<div style="color: var(--cyan); margin-bottom: 0.5em">
+							// KROK 4 &mdash; Oblicz det(D<sub>y</sub>):
+						</div>
+						<div
+							style="
+								color: var(--text-dim);
+								line-height: 1.75;
+								margin-bottom: 0.9em;
+							"
+						>
+							Wyznacz warto&#347;&#263; wyznacznika nowej macierzy
+							D<sub>y</sub>
+							t&#261; sam&#261; metod&#261; co w kroku 2.
+						</div>
+
+						<div style="color: var(--cyan); margin-bottom: 0.5em">
+							// KROK 5 &mdash; Zastosuj wz&oacute;r Cramera:
+						</div>
+						<div style="color: var(--text-dim); line-height: 1.75">
+							y = det(D<sub>y</sub>) / det(D) &nbsp;&mdash;&nbsp;
+							podziel wyniki z krok&oacute;w 4 i 2. To Tw&oacute;j
+							wynik.
 						</div>
 					</div>
 
-					<!-- Odpowiedź -->
 					<div class="answer-row">
 						<span class="answer-label">y =</span>
 						<input
@@ -1479,7 +1435,6 @@
 
 					<div class="feedback" id="feedback"></div>
 
-					<!-- Hasło -->
 					<div class="password-reveal" id="pw-reveal">
 						<div class="pw-label">
 							// fragment klucza :: poziom 0 ::
@@ -1497,7 +1452,6 @@
 					</div>
 				</div>
 
-				<!-- ── WYJAŚNIENIE — pojawia się po rozwiązaniu ── -->
 				<div
 					id="cramer-explainer"
 					style="
@@ -1524,7 +1478,6 @@
 						><br />i jak go rozwi&#261;za&#263;?
 					</h3>
 
-					<!-- Definicja -->
 					<div
 						style="
 							background: rgba(13, 22, 40, 0.8);
@@ -1574,7 +1527,6 @@
 						</p>
 					</div>
 
-					<!-- Twierdzenie -->
 					<div
 						style="
 							background: rgba(123, 47, 255, 0.07);
@@ -1660,7 +1612,6 @@
 						</p>
 					</div>
 
-					<!-- Kroki algorytmu -->
 					<div
 						style="
 							font-family: var(--mono);
@@ -1723,7 +1674,6 @@
 								uk&#322;adu &mdash; bez wyraz&oacute;w wolnych.
 							</div>
 						</div>
-
 						<div
 							style="
 								background: rgba(13, 22, 40, 0.7);
@@ -1764,7 +1714,6 @@
 								kontynuuj.
 							</div>
 						</div>
-
 						<div
 							style="
 								background: rgba(13, 22, 40, 0.7);
@@ -1805,7 +1754,6 @@
 								wyraz&oacute;w wolnych.
 							</div>
 						</div>
-
 						<div
 							style="
 								background: rgba(13, 22, 40, 0.7);
@@ -1847,7 +1795,6 @@
 						</div>
 					</div>
 
-					<!-- Przykład z zadania -->
 					<div
 						style="
 							background: rgba(74, 222, 128, 0.04);
@@ -1867,7 +1814,6 @@
 						>
 							// PRZYK&#321;AD &mdash; nasze zadanie krok po kroku
 						</div>
-
 						<div
 							style="
 								font-size: 0.85rem;
@@ -1896,7 +1842,6 @@
 								1&middot;(&minus;5) = 8 &minus; 2 &minus; 5 =
 								<span style="color: var(--gold)">1</span> </span
 							><br /><br />
-
 							<strong
 								style="color: #fff; font-family: var(--mono)"
 								>Szukamy y &mdash; macierz D<sub>y</sub>
@@ -1919,7 +1864,6 @@
 								1&middot;(&minus;6) = 9 &minus; 2 &minus; 6 =
 								<span style="color: var(--gold)">1</span> </span
 							><br /><br />
-
 							<strong
 								style="color: #fff; font-family: var(--mono)"
 								>Wynik:</strong
@@ -1936,7 +1880,6 @@
 									>1</span
 								> </span
 							><br /><br />
-
 							<span
 								style="
 									color: var(--text-dim);
@@ -1954,9 +1897,6 @@
 
 			<div class="divider"></div>
 
-			<!-- ════════════════════════════════
-     MAPA POSTĘPU (QR)
-════════════════════════════════ -->
 			<section class="qr-section">
 				<div class="section-label">// mapa.postępu — lokalizacje</div>
 				<h2 class="section-title">Sekwencja <span>zagadek</span></h2>
@@ -2003,11 +1943,7 @@
 			</footer>
 		</div>
 
-		<!-- ════════════════════════════════
-     JS
-════════════════════════════════ -->
 		<script>
-			/* ── MATRIX RAIN (math symbols) ── */
 			(function () {
 				const canvas = document.getElementById("matrix-canvas");
 				const ctx = canvas.getContext("2d");
@@ -2030,7 +1966,6 @@
 					ctx.fillStyle = "rgba(7,11,20,0.08)";
 					ctx.fillRect(0, 0, canvas.width, canvas.height);
 					ctx.font = size + "px Share Tech Mono, monospace";
-
 					for (let i = 0; i < cols; i++) {
 						const ch =
 							chars[Math.floor(Math.random() * chars.length)];
@@ -2050,7 +1985,6 @@
 				setInterval(draw, 45);
 			})();
 
-			/* ── HINT TOGGLE ── */
 			function toggleHint() {
 				const box = document.getElementById("hint-box");
 				const arrow = document.getElementById("hint-arrow");
@@ -2060,10 +1994,6 @@
 					: "\u25BA";
 			}
 
-			/* ── ANSWER CHECK ──
-   Układ 3×3: x=1, y=1, z=−1
-   Pytamy o y → poprawna odpowiedź: 1
-*/
 			let attempts = 0;
 
 			function checkAnswer() {

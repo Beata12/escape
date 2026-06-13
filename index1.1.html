@@ -896,7 +896,7 @@
 					<div class="prog-track">
 						<div class="prog-fill" id="prog-fill"></div>
 					</div>
-					<span id="prog-label">25%</span>
+					<span id="prog-label">0%</span>
 				</div>
 			</div>
 
@@ -1163,19 +1163,16 @@
 
 					<div class="hint-reveal" id="hint-reveal">
 						<div class="hc">
-							// det(A) = 3·2 − 1·5 = 6 − 5 =
-							<span class="hg">1</span>
+							// Krok 1: oblicz wyznacznik macierzy A — wzór: a·d
+							− b·c
 						</div>
-						<div style="margin-top: 0.4rem">
-							// Macierz dołączona: [[2, −1], [−5, 3]]
+						<div style="margin-top: 0.5rem">
+							// Krok 2: zamień elementy na głównej przekątnej,
+							zmień znaki pozostałych dwóch
 						</div>
-						<div style="margin-top: 0.4rem">
-							// A⁻¹ = (1/<span class="hg">1</span>) · [[2, −1],
-							[−5, 3]]
-						</div>
-						<div style="margin-top: 0.5rem; color: var(--text)">
-							Cztery elementy macierzy A⁻¹: wpisz je do czterech
-							pól powyżej.
+						<div style="margin-top: 0.5rem">
+							// Krok 3: podziel każdy element przez wyznacznik z
+							kroku 1
 						</div>
 					</div>
 
@@ -1384,8 +1381,8 @@
 					document.getElementById("verify-btn").disabled = true;
 
 					// Update progress bar
-					document.getElementById("prog-fill").style.width = "50%";
-					document.getElementById("prog-label").textContent = "50%";
+					document.getElementById("prog-fill").style.width = "20%";
+					document.getElementById("prog-label").textContent = "20%";
 
 					// Reveal fragment chip only now
 					const chip = document.getElementById("frag2-chip");
